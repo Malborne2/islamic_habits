@@ -120,7 +120,13 @@ All three were reproduced from the code (no emulator-only behaviour involved). F
 - [ ] Azkar booklet from Hisn al-Muslim (morning, evening, other categories) — offline text, categories TBD
 - [ ] Built-in habits that link to app features (e.g. a Tasbeeh habit that reads the Tasbeeh counter) — design only, not built
 - [ ] Optional remote prayer times — research done (see "Needs your input"); local calculation stays the default
-- [ ] Prayer-time accuracy: add custom Fajr/Isha angles (unlocks France 12°, Morocco 19/17, Algeria 18/17, Russia 16/15) — MAWAQIT's country→method table is only a lookup over the same generic methods, so it fixes our hardcoded Qatar default but does not match a specific mosque
+- [ ] Prayer-time accuracy — decided design (not built): ship a **static country→method table** and auto-select from the device on first run instead of the hardcoded Qatar default. Keys: ISO-2 → Fajr/Isha angle (or Isha interval), madhab, optional per-prayer offsets. Source: harvested once from AlAdhan's own auto-selection (~200 keyless calls, 12 req/s), frozen in the app — no runtime API dependency, no network permission, no privacy disclosure.
+  - Auto-detect order (no runtime permission): manual choice (sticky) → SIM/network country (`TelephonyManager`, no permission, offline) → cached IP geolocation (INTERNET only) → locale region → MWL.
+  - Store a `settingsSource = auto | manual` flag so a manual change is never overwritten.
+  - Add a visible "Times for <city> · Change" chip on the prayer card so a wrong guess is one tap to fix.
+  - Gaps AlAdhan leaves open: Hanafi Asr for PK/IN/BD/AF (defaults to Shafi), and high-latitude rule (always angle-based).
+  - Verified parity of local calculation vs AlAdhan's auto pick: 0–1 min in 7 of 9 cities; Istanbul differs 5–7 min (Diyanet *temkin* offsets, expressible as per-prayer offsets), Casablanca differs 60 min only because AlAdhan uses UTC+0 for Morocco where the phone correctly uses UTC+1.
+  - Advanced controls (angles, madhab, offsets, high-latitude rule) stay behind an "Advanced" section.
 
 ## 8. Legal and rights
 
