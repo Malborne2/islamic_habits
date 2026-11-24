@@ -405,7 +405,7 @@ const Map<String, Map<String, String>> kCityNameTranslations = {
   'Joensuu': {'ar': 'يوئنسو', 'fa': 'یوئنسو', 'ur': 'جوئنسو', 'ja': 'ヨエンスー'},
   'Lappeenranta': {'ar': 'لابينرانتا', 'fa': 'لاپینرانتا', 'ur': 'لاپینرانٹا', 'ja': 'ラッペーンランタ', 'sv': 'Villmanstrand'},
   'Hämeenlinna': {'ar': 'هامينلينا', 'fa': 'هامینلینا', 'ur': 'ہامینلینا', 'ja': 'ハメーンリンナ', 'sv': 'Tavastehus'},
-  'Vaasa': {'ar': 'فآسا', 'fa': 'واسا', 'ur': 'واسا', 'ja': 'ヴァーサ', 'sv': 'Vasa'},
+  'Vaasa': {'ar': 'فاسا', 'fa': 'واسا', 'ur': 'واسا', 'ja': 'ヴァーサ', 'sv': 'Vasa'},
   'Seinäjoki': {'ar': 'سينايوكي', 'fa': 'سینایوکی', 'ur': 'سیناجوکی', 'ja': 'セイナヨキ'},
   'Rovaniemi': {'ar': 'روفانييمي', 'fa': 'رووانیمی', 'ur': 'رووانیمی', 'ja': 'ロヴァニエミ'},
   'Mikkeli': {'ar': 'ميكيلي', 'fa': 'میکلی', 'ur': 'میکلی', 'ja': 'ミッケリ', 'sv': 'S:t Michel'},
