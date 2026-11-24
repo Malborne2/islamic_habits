@@ -120,7 +120,7 @@ All three were reproduced from the code (no emulator-only behaviour involved). F
 - [ ] Azkar booklet from Hisn al-Muslim (morning, evening, other categories) — offline text, categories TBD
 - [ ] Built-in habits that link to app features (e.g. a Tasbeeh habit that reads the Tasbeeh counter) — design only, not built
 - [ ] Optional remote prayer times — research done (see "Needs your input"); local calculation stays the default
-- [ ] Prayer-time accuracy: add custom Fajr/Isha angles (unlocks France 12°, Morocco, Algeria, Indonesia) instead of a scraped per-city calibration table — decided after the measurement experiment
+- [ ] Prayer-time accuracy: add custom Fajr/Isha angles (unlocks France 12°, Morocco 19/17, Algeria 18/17, Russia 16/15) — MAWAQIT's country→method table is only a lookup over the same generic methods, so it fixes our hardcoded Qatar default but does not match a specific mosque
 
 ## 8. Legal and rights
 
