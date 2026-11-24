@@ -1,0 +1,539 @@
+{
+  "note": "Country -> calculation method, taken from the `mawaqit` PyPI package (Apache-2.0). Review artefact; not wired into the app. Spot-check against national authority timetables before shipping.",
+  "source": "mawaqit 2.8.0",
+  "country_count": 75,
+  "method_count": 17,
+  "methods": {
+    "muslim_world_league": {
+      "fajr_angle": 18.0,
+      "isha_angle": 17.0,
+      "isha_interval": 0,
+      "adhan_preset": "muslim_world_league",
+      "numeric_equivalent": "muslim_world_league",
+      "ui_label": null,
+      "needs_custom_angles": false
+    },
+    "muslims_of_france": {
+      "fajr_angle": 12.0,
+      "isha_angle": 12.0,
+      "isha_interval": 0,
+      "adhan_preset": null,
+      "numeric_equivalent": null,
+      "ui_label": "France 12°",
+      "needs_custom_angles": true
+    },
+    "angle_15": {
+      "fajr_angle": 15.0,
+      "isha_angle": 15.0,
+      "isha_interval": 0,
+      "adhan_preset": null,
+      "numeric_equivalent": "north_america",
+      "ui_label": "France 15°",
+      "needs_custom_angles": true
+    },
+    "algeria": {
+      "fajr_angle": 18.0,
+      "isha_angle": 17.0,
+      "isha_interval": 0,
+      "adhan_preset": "muslim_world_league",
+      "numeric_equivalent": "muslim_world_league",
+      "ui_label": "Algeria 18°/17°",
+      "needs_custom_angles": false
+    },
+    "morocco": {
+      "fajr_angle": 19.0,
+      "isha_angle": 17.0,
+      "isha_interval": 0,
+      "adhan_preset": null,
+      "numeric_equivalent": null,
+      "ui_label": "Morocco 19°/17°",
+      "needs_custom_angles": true
+    },
+    "egypt": {
+      "fajr_angle": 19.5,
+      "isha_angle": 17.5,
+      "isha_interval": 0,
+      "adhan_preset": "egyptian",
+      "numeric_equivalent": "egyptian",
+      "ui_label": null,
+      "needs_custom_angles": false
+    },
+    "karachi": {
+      "fajr_angle": 18.0,
+      "isha_angle": 18.0,
+      "isha_interval": 0,
+      "adhan_preset": "karachi",
+      "numeric_equivalent": "karachi",
+      "ui_label": null,
+      "needs_custom_angles": false
+    },
+    "umm_al_qura": {
+      "fajr_angle": 18.5,
+      "isha_angle": null,
+      "isha_interval": 90,
+      "adhan_preset": "umm_al_qura",
+      "numeric_equivalent": "umm_al_qura",
+      "ui_label": null,
+      "needs_custom_angles": false
+    },
+    "gulf": {
+      "fajr_angle": 18.2,
+      "isha_angle": 18.2,
+      "isha_interval": 0,
+      "adhan_preset": "dubai",
+      "numeric_equivalent": "dubai",
+      "ui_label": "Gulf 18.2°",
+      "needs_custom_angles": false
+    },
+    "moonsighting_committee": {
+      "fajr_angle": 18.0,
+      "isha_angle": 18.0,
+      "isha_interval": 0,
+      "adhan_preset": "moon_sighting_committee",
+      "numeric_equivalent": "karachi",
+      "ui_label": null,
+      "needs_custom_angles": false
+    },
+    "north_america": {
+      "fajr_angle": 15.0,
+      "isha_angle": 15.0,
+      "isha_interval": 0,
+      "adhan_preset": "north_america",
+      "numeric_equivalent": "north_america",
+      "ui_label": null,
+      "needs_custom_angles": false
+    },
+    "kuwait": {
+      "fajr_angle": 18.0,
+      "isha_angle": 17.5,
+      "isha_interval": 0,
+      "adhan_preset": "kuwait",
+      "numeric_equivalent": "kuwait",
+      "ui_label": null,
+      "needs_custom_angles": false
+    },
+    "qatar": {
+      "fajr_angle": 18.0,
+      "isha_angle": null,
+      "isha_interval": 90,
+      "adhan_preset": "qatar",
+      "numeric_equivalent": "qatar",
+      "ui_label": null,
+      "needs_custom_angles": false
+    },
+    "singapore": {
+      "fajr_angle": 20.0,
+      "isha_angle": 18.0,
+      "isha_interval": 0,
+      "adhan_preset": "singapore",
+      "numeric_equivalent": "singapore",
+      "ui_label": null,
+      "needs_custom_angles": false
+    },
+    "turkey": {
+      "fajr_angle": 18.0,
+      "isha_angle": 17.0,
+      "isha_interval": 0,
+      "adhan_preset": "turkey",
+      "numeric_equivalent": "muslim_world_league",
+      "ui_label": null,
+      "needs_custom_angles": false
+    },
+    "tehran": {
+      "fajr_angle": 17.7,
+      "isha_angle": 14.0,
+      "isha_interval": 0,
+      "adhan_preset": "tehran",
+      "numeric_equivalent": "tehran",
+      "ui_label": null,
+      "needs_custom_angles": false
+    },
+    "russia": {
+      "fajr_angle": 16.0,
+      "isha_angle": 15.0,
+      "isha_interval": 0,
+      "adhan_preset": null,
+      "numeric_equivalent": null,
+      "ui_label": "Russia 16°/15°",
+      "needs_custom_angles": true
+    }
+  },
+  "countries": {
+    "AE": {
+      "method": "gulf",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "AF": {
+      "method": "karachi",
+      "madhab": "hanafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "AO": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "BD": {
+      "method": "karachi",
+      "madhab": "hanafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "BF": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "BI": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "BJ": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "BW": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "CA": {
+      "method": "north_america",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "CD": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "CF": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "CI": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "CM": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "CV": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "DJ": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "DZ": {
+      "method": "algeria",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "EG": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "ER": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "ET": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "FR": {
+      "method": "angle_15",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "GA": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "GH": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "GM": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "GN": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "GQ": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "GW": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "ID": {
+      "method": "singapore",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "IN": {
+      "method": "karachi",
+      "madhab": "hanafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "IQ": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "IR": {
+      "method": "tehran",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "JO": {
+      "method": "karachi",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "KE": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "KM": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "KW": {
+      "method": "kuwait",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "LB": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "LR": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "LS": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "LY": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "MA": {
+      "method": "morocco",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "MG": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "ML": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "MR": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "MU": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "MW": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "MY": {
+      "method": "singapore",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "MZ": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "NA": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "NE": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "NG": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "OM": {
+      "method": "karachi",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "PK": {
+      "method": "karachi",
+      "madhab": "hanafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "QA": {
+      "method": "qatar",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "RU": {
+      "method": "russia",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "RW": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "SA": {
+      "method": "umm_al_qura",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "SC": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "SD": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "SG": {
+      "method": "singapore",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "SL": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "SN": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "SO": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "SS": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "ST": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "SY": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "SZ": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "TD": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "TG": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "TN": {
+      "method": "karachi",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "TR": {
+      "method": "turkey",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "TZ": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "UG": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "US": {
+      "method": "north_america",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "ZA": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "ZM": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    },
+    "ZW": {
+      "method": "egypt",
+      "madhab": "shafi",
+      "high_latitude_rule": "twilight_angle"
+    }
+  },
+  "uncovered_countries": "Every ISO-3166 country NOT in this table has no curated default; the app should fall back to muslim_world_league there."
+}
