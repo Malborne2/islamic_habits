@@ -120,6 +120,7 @@ All three were reproduced from the code (no emulator-only behaviour involved). F
 - [ ] Azkar booklet from Hisn al-Muslim (morning, evening, other categories) — offline text, categories TBD
 - [ ] Built-in habits that link to app features (e.g. a Tasbeeh habit that reads the Tasbeeh counter) — design only, not built
 - [ ] Optional remote prayer times — research done (see "Needs your input"); local calculation stays the default
+- [ ] Prayer-time accuracy: add custom Fajr/Isha angles (unlocks France 12°, Morocco, Algeria, Indonesia) instead of a scraped per-city calibration table — decided after the measurement experiment
 
 ## 8. Legal and rights
 
