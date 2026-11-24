@@ -171,8 +171,7 @@ class _SummaryCard extends StatelessWidget {
                       color: Theme.of(context).cardColor,
                       shape: BoxShape.circle,
                     ),
-                    child: Text(
-                        localizeNumberText(context, '${percent.round()}%'),
+                    child: Text(localizeDigits(context, '${percent.round()}%'),
                         style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
@@ -186,14 +185,18 @@ class _SummaryCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(l10n.todayProgress(completed, total),
+                  Text(
+                      localizeDigits(
+                          context, l10n.todayProgress(completed, total)),
                       style: const TextStyle(
                           fontWeight: FontWeight.bold, fontSize: 15)),
                   if (topHabit != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      l10n.longestStreak(l10n.streakDays(topStreak),
-                          localizedHabitName(context, topHabit!.name)),
+                      localizeDigits(
+                          context,
+                          l10n.longestStreak(l10n.streakDays(topStreak),
+                              localizedHabitName(context, topHabit!.name))),
                       style: const TextStyle(fontSize: 13),
                     ),
                   ],
@@ -237,7 +240,7 @@ class _TodayHabitsCard extends StatelessWidget {
                       leading: HabitIconBadge(habit: habit),
                       title: Text(localizedHabitName(context, habit.name)),
                       subtitle: habit.type == HabitType.NUMBER
-                          ? Text(localizeNumberText(context,
+                          ? Text(localizeDigits(context,
                               '${habit.getHabitDataValue(today)?.toStringAsFixed(1) ?? '-'} / ${habit.successValue.toStringAsFixed(0)} ${localizedUnit(context, habit.numberUnit)}'))
                           : null,
                       trailing: IconButton(

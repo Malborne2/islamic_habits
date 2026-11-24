@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _kEasternArabicDigits = '٠١٢٣٤٥٦٧٨٩';
+const String _kWesternDigits = '0123456789';
 
 // Arabic locale data formats numbers with Eastern Arabic-Indic digits by
 // default; most apps (and most Arabic-speaking users' phones) instead show
@@ -23,31 +24,29 @@ class NumeralSettings {
   }
 }
 
-// Converts Eastern Arabic-Indic digits in [text] back to Western digits,
-// unless the user opted into Eastern numerals or the current locale isn't
-// Arabic (in which case [text] is returned unchanged).
+// Applies the user's numeral choice to [text], in whichever direction it is
+// needed. Strings formatted by Intl for Arabic arrive with Eastern digits and
+// are converted back to Western unless the user opted into Eastern; values
+// built by String interpolation always arrive Western and are converted the
+// other way. Handling both directions here is what lets one helper serve every
+// number in the app, instead of only the ones that happen to go through Intl.
 String localizeDigits(BuildContext context, String text) {
   final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-  if (!isArabic || NumeralSettings.useEasternArabicNumerals) return text;
+  if (!isArabic) return text;
+  final wantEastern = NumeralSettings.useEasternArabicNumerals;
   final buffer = StringBuffer();
   for (final ch in text.split('')) {
-    final idx = _kEasternArabicDigits.indexOf(ch);
-    buffer.write(idx == -1 ? ch : idx.toString());
-  }
-  return buffer.toString();
-}
-
-// The opposite direction, for numbers built by String interpolation rather
-// than formatted by Intl: those are always Western digits, so an Arabic user
-// who opted into Eastern numerals needs them converted.
-String localizeNumberText(BuildContext context, String text) {
-  final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-  if (!isArabic || !NumeralSettings.useEasternArabicNumerals) return text;
-  final buffer = StringBuffer();
-  for (final ch in text.split('')) {
-    final code = ch.codeUnitAt(0);
-    buffer.write(
-        code >= 0x30 && code <= 0x39 ? _kEasternArabicDigits[code - 0x30] : ch);
+    final easternIndex = _kEasternArabicDigits.indexOf(ch);
+    if (easternIndex != -1) {
+      buffer.write(wantEastern ? ch : _kWesternDigits[easternIndex]);
+      continue;
+    }
+    final westernIndex = _kWesternDigits.indexOf(ch);
+    if (westernIndex != -1) {
+      buffer.write(wantEastern ? _kEasternArabicDigits[westernIndex] : ch);
+      continue;
+    }
+    buffer.write(ch);
   }
   return buffer.toString();
 }
