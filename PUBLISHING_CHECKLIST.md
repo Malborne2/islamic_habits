@@ -141,7 +141,7 @@ All three were reproduced from the code (no emulator-only behaviour involved). F
 - [ ] Play Console account type and creation date (personal vs organization)
 - [ ] Public developer name/address you want shown
 - [ ] Whether to add tablet screenshots for the store
-- [ ] Whether to offer optional mosque/city prayer times on top of the offline calculation (the MAWAQIT official API forbids third-party use, scrapers are fragile, AlAdhan is the free keyless fallback)
+- [ ] Whether to offer optional mosque/city prayer times on top of the offline calculation (the MAWAQIT official API needs written authorization — their Home Assistant integration is an authorized client; scrapers are fragile; AlAdhan is the free keyless fallback)
 
 ## Current next action
 
