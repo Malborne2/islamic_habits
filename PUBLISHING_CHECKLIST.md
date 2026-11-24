@@ -119,6 +119,7 @@ All three were reproduced from the code (no emulator-only behaviour involved). F
 - [ ] Theme control: three-way Light / Dark / System, defaulting to **System**
 - [ ] Azkar booklet from Hisn al-Muslim (morning, evening, other categories) — offline text, categories TBD
 - [ ] Built-in habits that link to app features (e.g. a Tasbeeh habit that reads the Tasbeeh counter) — design only, not built
+- [ ] Optional remote prayer times — research done (see "Needs your input"); local calculation stays the default
 
 ## 8. Legal and rights
 
@@ -140,6 +141,7 @@ All three were reproduced from the code (no emulator-only behaviour involved). F
 - [ ] Play Console account type and creation date (personal vs organization)
 - [ ] Public developer name/address you want shown
 - [ ] Whether to add tablet screenshots for the store
+- [ ] Whether to offer optional mosque/city prayer times on top of the offline calculation (the MAWAQIT official API forbids third-party use, scrapers are fragile, AlAdhan is the free keyless fallback)
 
 ## Current next action
 
