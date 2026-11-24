@@ -1,6 +1,6 @@
 # Publishing checklist — Islamic Habits
 
-**Last updated:** 10 November 2026
+**Last updated:** 24 November 2026
 **Store:** Google Play
 **Package:** `com.islamic.habits`
 **Privacy policy:** https://malborne2.github.io/islamic_habits/privacy.html
@@ -19,6 +19,7 @@
 | Release notes (9 languages) | ✅ Ready in `store/release_notes/` |
 | Promo video | ✅ Recorded from the emulator with seeded demo data |
 | Android 15/16 edge-to-edge check | ⬜ Not done — one device is enough |
+| Closed-beta bug reports | 🔴 3 confirmed — root-caused, not yet fixed |
 | Closed testing (if required) | ⬜ Not started |
 | Production release | ⬜ Not started |
 
@@ -101,14 +102,32 @@
 - [ ] Backup export and restore
 - [ ] Map picker and OpenStreetMap attribution
 
-## 6. Legal and rights
+## 6. Closed-beta bug reports
+
+All three were reproduced from the code (no emulator-only behaviour involved). Fixes are waiting on a go-ahead.
+
+- [ ] **Arabic numerals don't reach every Home number.** The today ring percentage and the number-habit fraction are built without `localizeDigits` (`lib/components/today_overview.dart:173` and `:239`), so they stay Western while the rest of Home switches. Every other Home number (Hijri date, Gregorian date, next prayer time, countdown) already goes through it.
+- [ ] **Widget shows no text in Arabic on a real phone.** The widget layouts use fixed `sp` sizes, `singleLine`, `wrap_content` and no auto-size (`android/app/src/main/res/layout/widget_prayer_times.xml`, `..._5x1.xml`). Arabic glyph metrics plus a larger system font scale overflow the weighted cell row, so the name/time lines get clipped away. English is short enough to survive. Fix needs flexible sizing (auto-size or a bitmap-rendered widget).
+- [ ] **"Takbeer only" still plays the full adhan.** Two independent causes:
+  1. The single adhan channel is deleted and re-created with the *same* channel ID (`lib/utility/notification_service.dart:251`). Android does not reliably re-read a channel's sound on re-creation, so the originally registered (full) sound can persist.
+  2. Two of the bundled takbeer cuts have a stale duration header: `adhan_03_takbeer.mp3` declares 2:54 but contains 0:37 of audio; `adhan_04_takbeer.mp3` declares 3:17 but contains 1:19. The other six voices are correct.
+
+## 7. Planned features (not started)
+
+- [ ] Arabic numeral setting applies to **every** number in the app (covered by the Home bug above)
+- [ ] Prayer times screen redesign — larger type and better use of space, Mawaqeet-style sizing/placement, existing theme colours unchanged
+- [ ] Theme control: three-way Light / Dark / System, defaulting to **System**
+- [ ] Azkar booklet from Hisn al-Muslim (morning, evening, other categories) — offline text, categories TBD
+- [ ] Built-in habits that link to app features (e.g. a Tasbeeh habit that reads the Tasbeeh counter) — design only, not built
+
+## 8. Legal and rights
 
 - [x] Confirm distribution rights for all 8 Adhan recordings
 - [ ] GPLv3 compliance (source code is public)
 - [ ] Decide what developer name/address will be public on Play
 - [ ] EU DSA trader/non-trader declaration (if distributing in the EU)
 
-## 7. After launch
+## 9. After launch
 
 - [ ] Add the Google Play link to the landing page
 - [ ] Monitor Android vitals and reviews
