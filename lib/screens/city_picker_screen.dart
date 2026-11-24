@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:islamic_habits/l10n/generated/app_localizations.dart';
 import 'package:islamic_habits/screens/map_city_picker_screen.dart';
+import 'package:islamic_habits/utility/city_search.dart';
 import 'package:islamic_habits/utility/responsive.dart';
 import 'package:islamic_habits/utility/world_cities.dart';
 
@@ -22,22 +23,63 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
 
+  // Folded search key per city, rebuilt only when the display language
+  // changes. Folding both sides lets any spelling of a name match:
+  // "فآسا", "فاسا", "İstanbul", "istanbul", "ndjamena".
+  String? _indexLanguage;
+  List<MapEntry<WorldCity, String>> _index =
+      const <MapEntry<WorldCity, String>>[];
+
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
   }
 
+  void _ensureIndex(BuildContext context) {
+    final language = Localizations.localeOf(context).languageCode;
+    if (_indexLanguage == language) return;
+    _indexLanguage = language;
+    _index = <MapEntry<WorldCity, String>>[
+      for (final city in kWorldCities)
+        MapEntry(
+          city,
+          citySearchKey('${city.name} ${city.country} '
+              '${localizedCityName(context, city)} '
+              '${localizedCountryName(context, city.country)}'),
+        ),
+    ];
+  }
+
   List<WorldCity> _filtered(BuildContext context) {
-    final q = _query.trim().toLowerCase();
-    if (q.isEmpty) return kWorldCities;
-    return kWorldCities
-        .where((c) =>
-            c.name.toLowerCase().contains(q) ||
-            c.country.toLowerCase().contains(q) ||
-            localizedCityName(context, c).toLowerCase().contains(q) ||
-            localizedCountryName(context, c.country).toLowerCase().contains(q))
-        .toList();
+    _ensureIndex(context);
+    final tokens = citySearchKey(_query)
+        .split(' ')
+        .where((token) => token.isNotEmpty)
+        .toList(growable: false);
+    if (tokens.isEmpty) return kWorldCities;
+
+    final hits = <(int, int, WorldCity)>[];
+    for (var i = 0; i < _index.length; i++) {
+      final entry = _index[i];
+      if (!tokens.every(entry.value.contains)) continue;
+      final nameKey = citySearchKey(entry.key.name);
+      final localKey = citySearchKey(localizedCityName(context, entry.key));
+      final first = tokens.first;
+      final int rank;
+      if (nameKey.startsWith(first) || localKey.startsWith(first)) {
+        rank = 0;
+      } else if (nameKey.split(' ').any((w) => w.startsWith(first)) ||
+          localKey.split(' ').any((w) => w.startsWith(first))) {
+        rank = 1;
+      } else {
+        rank = 2;
+      }
+      hits.add((rank, i, entry.key));
+    }
+    hits.sort(
+        (a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
+    return <WorldCity>[for (final hit in hits) hit.$3];
   }
 
   Future<void> _pickOnMap() async {
