@@ -30,21 +30,33 @@ adding or changing a voice.
 it just picks which of the pair above is used as the notification sound.
 Android's notification-sound API can't stop partway through a file on its
 own, so the `*_takbeer.mp3` files are pre-trimmed copies of the matching
-`*_full.mp3`, cut at the timestamp the user supplied for each recording
-(in minutes:seconds, the point where the opening takbeer ends):
+`*_full.mp3`.
+
+Measured lengths (verified with `tools/prayer_times/probe_adhan_audio.py`,
+which decodes each file rather than trusting the header):
 
 ```
-voice1  00:17      voice5  00:28
-voice2  00:21      voice6  00:26
-voice3  00:27      voice7  00:31
-voice4  00:33      voice8  00:20
+voice1  00:35      voice5  00:44
+voice2  00:44      voice6  00:57
+voice3  00:37      voice7  01:01
+voice4  01:19      voice8  00:48
 ```
 
-The cut was done at an MPEG frame boundary (see
-`lib/utility/adhan_voice_i18n.dart` for the per-locale display names, and
-the project's session history for `trim_mp3.py`, the frame-parsing script
-used to make the cut — no re-encoding, so no quality loss) rather than
-with a re-encode, so there's no quality loss and no need for ffmpeg.
+**Note for whoever edits these next:** an earlier version of this file
+recorded the cut points as 00:17 / 00:21 / 00:27 / 00:33 / 00:28 / 00:26 /
+00:31 / 00:20. None of the eight files match those values, so treat that
+list as stale rather than as the intended content. Voice 4 at 01:19 is the
+outlier — it carries noticeably more than the other seven, and is worth a
+listen before shipping a shorter cut.
+
+The previous cut tool (`trim_mp3.py`, frame-boundary copy without
+re-encoding) wrote two files whose header kept the *full* recording's
+duration: `adhan_03_takbeer.mp3` claimed 175 s while holding 37 s, and
+`adhan_04_takbeer.mp3` claimed 197 s while holding 79 s. Both were re-cut
+from their full recordings with `tools/prayer_times/fix_takbeer_audio.py`
+(ffmpeg, 128 kbps, same content length), so header and audio now agree.
+Prefer that script over the old one; a copy that only rewrites frames leaves
+the container metadata lying.
 
 ## Adding another voice
 

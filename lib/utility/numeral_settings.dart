@@ -36,3 +36,18 @@ String localizeDigits(BuildContext context, String text) {
   }
   return buffer.toString();
 }
+
+// The opposite direction, for numbers built by String interpolation rather
+// than formatted by Intl: those are always Western digits, so an Arabic user
+// who opted into Eastern numerals needs them converted.
+String localizeNumberText(BuildContext context, String text) {
+  final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+  if (!isArabic || !NumeralSettings.useEasternArabicNumerals) return text;
+  final buffer = StringBuffer();
+  for (final ch in text.split('')) {
+    final code = ch.codeUnitAt(0);
+    buffer.write(
+        code >= 0x30 && code <= 0x39 ? _kEasternArabicDigits[code - 0x30] : ch);
+  }
+  return buffer.toString();
+}

@@ -7,6 +7,7 @@ import 'package:islamic_habits/utility/constants.dart';
 import 'package:islamic_habits/utility/habit.dart';
 import 'package:islamic_habits/utility/habit_icons.dart';
 import 'package:islamic_habits/utility/habit_name_localizer.dart';
+import 'package:islamic_habits/utility/numeral_settings.dart';
 
 // Home-screen summary: today's completion ring, the longest active
 // streak across all habits, and a quick-tap checklist for today.
@@ -170,7 +171,8 @@ class _SummaryCard extends StatelessWidget {
                       color: Theme.of(context).cardColor,
                       shape: BoxShape.circle,
                     ),
-                    child: Text('${percent.round()}%',
+                    child: Text(
+                        localizeNumberText(context, '${percent.round()}%'),
                         style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
@@ -235,8 +237,8 @@ class _TodayHabitsCard extends StatelessWidget {
                       leading: HabitIconBadge(habit: habit),
                       title: Text(localizedHabitName(context, habit.name)),
                       subtitle: habit.type == HabitType.NUMBER
-                          ? Text(
-                              '${habit.getHabitDataValue(today)?.toStringAsFixed(1) ?? '-'} / ${habit.successValue.toStringAsFixed(0)} ${localizedUnit(context, habit.numberUnit)}')
+                          ? Text(localizeNumberText(context,
+                              '${habit.getHabitDataValue(today)?.toStringAsFixed(1) ?? '-'} / ${habit.successValue.toStringAsFixed(0)} ${localizedUnit(context, habit.numberUnit)}'))
                           : null,
                       trailing: IconButton(
                         icon: Icon(

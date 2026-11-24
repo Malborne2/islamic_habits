@@ -42,7 +42,10 @@
                 android:includeFontPadding="false"
                 android:textColor="#9FC3DE"
                 android:textSize="10sp"
-                android:singleLine="true"
+                android:maxLines="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="7sp"
+                android:autoSizeMaxTextSize="10sp"
                 android:text="" />
             <TextView
                 android:id="@+id/widget_sunrise"
@@ -52,7 +55,10 @@
                 android:includeFontPadding="false"
                 android:textColor="#9FC3DE"
                 android:textSize="10sp"
-                android:singleLine="true"
+                android:maxLines="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="7sp"
+                android:autoSizeMaxTextSize="10sp"
                 android:text="" />
         </FrameLayout>
 
@@ -75,21 +81,29 @@
                 android:background="@drawable/widget_cell_normal">
                 <TextView
                     android:id="@+id/widget_name_0"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
+                android:gravity="center"
                     android:textColor="#B9D8EE"
                     android:textSize="10sp"
-                    android:singleLine="true" />
+                    android:maxLines="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="6sp"
+                android:autoSizeMaxTextSize="10sp" />
                 <TextView
                     android:id="@+id/widget_time_0"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
+                android:gravity="center"
                     android:textColor="#FFFFFF"
                     android:textStyle="bold"
                     android:textSize="12sp"
-                    android:singleLine="true" />
+                    android:maxLines="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="8sp"
+                android:autoSizeMaxTextSize="12sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -104,21 +118,29 @@
                 android:background="@drawable/widget_cell_normal">
                 <TextView
                     android:id="@+id/widget_name_1"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
+                android:gravity="center"
                     android:textColor="#B9D8EE"
                     android:textSize="10sp"
-                    android:singleLine="true" />
+                    android:maxLines="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="6sp"
+                android:autoSizeMaxTextSize="10sp" />
                 <TextView
                     android:id="@+id/widget_time_1"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
+                android:gravity="center"
                     android:textColor="#FFFFFF"
                     android:textStyle="bold"
                     android:textSize="12sp"
-                    android:singleLine="true" />
+                    android:maxLines="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="8sp"
+                android:autoSizeMaxTextSize="12sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -133,21 +155,29 @@
                 android:background="@drawable/widget_cell_normal">
                 <TextView
                     android:id="@+id/widget_name_2"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
+                android:gravity="center"
                     android:textColor="#B9D8EE"
                     android:textSize="10sp"
-                    android:singleLine="true" />
+                    android:maxLines="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="6sp"
+                android:autoSizeMaxTextSize="10sp" />
                 <TextView
                     android:id="@+id/widget_time_2"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
+                android:gravity="center"
                     android:textColor="#FFFFFF"
                     android:textStyle="bold"
                     android:textSize="12sp"
-                    android:singleLine="true" />
+                    android:maxLines="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="8sp"
+                android:autoSizeMaxTextSize="12sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -162,21 +192,29 @@
                 android:background="@drawable/widget_cell_normal">
                 <TextView
                     android:id="@+id/widget_name_3"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
+                android:gravity="center"
                     android:textColor="#B9D8EE"
                     android:textSize="10sp"
-                    android:singleLine="true" />
+                    android:maxLines="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="6sp"
+                android:autoSizeMaxTextSize="10sp" />
                 <TextView
                     android:id="@+id/widget_time_3"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
+                android:gravity="center"
                     android:textColor="#FFFFFF"
                     android:textStyle="bold"
                     android:textSize="12sp"
-                    android:singleLine="true" />
+                    android:maxLines="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="8sp"
+                android:autoSizeMaxTextSize="12sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -191,21 +229,29 @@
                 android:background="@drawable/widget_cell_normal">
                 <TextView
                     android:id="@+id/widget_name_4"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
+                android:gravity="center"
                     android:textColor="#B9D8EE"
                     android:textSize="10sp"
-                    android:singleLine="true" />
+                    android:maxLines="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="6sp"
+                android:autoSizeMaxTextSize="10sp" />
                 <TextView
                     android:id="@+id/widget_time_4"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
+                android:gravity="center"
                     android:textColor="#FFFFFF"
                     android:textStyle="bold"
                     android:textSize="12sp"
-                    android:singleLine="true" />
+                    android:maxLines="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="8sp"
+                android:autoSizeMaxTextSize="12sp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -218,7 +264,10 @@
             android:textColor="#8FB3E8"
             android:textStyle="bold"
             android:textSize="10sp"
-            android:singleLine="true"
+            android:maxLines="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="7sp"
+                android:autoSizeMaxTextSize="10sp"
             android:text="" />
     </LinearLayout>
 </FrameLayout>

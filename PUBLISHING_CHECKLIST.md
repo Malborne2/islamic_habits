@@ -104,13 +104,15 @@
 
 ## 6. Closed-beta bug reports
 
-All three were reproduced from the code (no emulator-only behaviour involved). Fixes are waiting on a go-ahead.
+All three are fixed in source and verified by `flutter analyze` (clean apart from
+six pre-existing `Radio` deprecations) and a debug build.
 
-- [ ] **Arabic numerals don't reach every Home number.** The today ring percentage and the number-habit fraction are built without `localizeDigits` (`lib/components/today_overview.dart:173` and `:239`), so they stay Western while the rest of Home switches. Every other Home number (Hijri date, Gregorian date, next prayer time, countdown) already goes through it.
-- [ ] **Widget shows no text in Arabic on a real phone.** The widget layouts use fixed `sp` sizes, `singleLine`, `wrap_content` and no auto-size (`android/app/src/main/res/layout/widget_prayer_times.xml`, `..._5x1.xml`). Arabic glyph metrics plus a larger system font scale overflow the weighted cell row, so the name/time lines get clipped away. English is short enough to survive. Fix needs flexible sizing (auto-size or a bitmap-rendered widget).
-- [ ] **"Takbeer only" still plays the full adhan.** Two independent causes:
-  1. The single adhan channel is deleted and re-created with the *same* channel ID (`lib/utility/notification_service.dart:251`). Android does not reliably re-read a channel's sound on re-creation, so the originally registered (full) sound can persist.
-  2. Two of the bundled takbeer cuts have a stale duration header: `adhan_03_takbeer.mp3` declares 2:54 but contains 0:37 of audio; `adhan_04_takbeer.mp3` declares 3:17 but contains 1:19. The other six voices are correct.
+- [x] **Arabic numerals don't reach every Home number.** The ring percentage and the number-habit fraction were built from raw interpolated strings, which are always Western digits, so `localizeDigits` (which strips Intl's Eastern digits) never applied to them. Added `localizeNumberText` in `lib/utility/numeral_settings.dart` for the opposite direction — interpolated values converted to Eastern when an Arabic user opted in — and used it at `today_overview.dart` for both the ring and the habit fraction.
+- [x] **Widget shows no text in Arabic on a real phone.** Every TextView in `widget_prayer_times.xml` and `widget_prayer_times_5x1.xml` now uses `maxLines="1"` plus `autoSizeTextType="uniform"` with a per-label floor (names 6sp, times 8sp, headers 7sp), and the cell labels are `match_parent` + centred instead of `wrap_content`, so long Arabic names shrink to fit the cell rather than being drawn past its edge. Applied by `tools/prayer_times/autosize_widget_layouts.py`. Note: auto-size is a framework attribute from API 26; below that the fixed size still applies.
+- [x] **"Takbeer only" still plays the full adhan.** Two independent causes, both fixed:
+  1. The adhan channel was deleted and re-created under the *same* channel ID, and Android keeps a channel's original sound in that case. Each voice/Takbeer combination now gets its own ID (`prayer_adhan_<voice>_<full|takbeer>`) and the previous variant is deleted, so exactly one "Prayer Adhan" entry remains but the sound actually changes. `scheduleTodayReminders` uses the same ID function.
+  2. `adhan_03_takbeer.mp3` and `adhan_04_takbeer.mp3` declared the full recording's duration (2:54 / 3:17) while holding 0:37 / 1:19 at 51–53 kbps. Their audio is a byte-exact prefix of the full file (correlation 1.00), so nothing was lost; both were re-cut from the full recording at 128 kbps and now report their real length.
+  - Open question: `android/app/ADHAN_AUDIO_README.md` listed cut points (17/21/27/33/28/26/31/20 s) that match none of the eight files (actual 35/44/37/79/44/57/61/48 s). Treat that list as stale; voice 4 at 1:19 is the outlier and deserves a listen before any shortening.
 
 ## 7. Planned features (not started)
 

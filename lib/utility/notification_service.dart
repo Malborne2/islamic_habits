@@ -28,6 +28,12 @@ void _log(String message) => debugPrint('[NotificationService] $message');
 const String _kChannelId = 'prayer_reminders';
 const String _kChannelName = 'Prayer reminders';
 const String _kTestReminderPayload = '__test_reminder__';
+// Android remembers a channel's sound by channel ID: deleting the channel and
+// recreating it under the same ID keeps the *old* sound, so a "Takbeer only"
+// switch had no effect and the full adhan kept playing. Each voice/Takbeer
+// combination therefore gets its own channel ID, and the previous variant is
+// deleted, which leaves exactly one "Prayer Adhan" entry in system settings.
+const String _kAdhanChannelPrefix = 'prayer_adhan_';
 const String _kAdhanChannelId = 'prayer_adhan';
 const String _kAdhanChannelName = 'Prayer Adhan';
 const String _kHabitReminderChannelId = 'habit_reminders';
@@ -65,6 +71,10 @@ bool _isBackgroundResponse = false;
 
 String _adhanSoundResource(AdhanVoiceOption voice, bool takbeerOnly) =>
     takbeerOnly ? voice.takbeerResource : voice.fullResource;
+
+// One channel per voice/Takbeer combination. See _kAdhanChannelPrefix.
+String _adhanChannelIdFor(AdhanVoiceOption voice, bool takbeerOnly) =>
+    '$_kAdhanChannelPrefix${voice.id}_${takbeerOnly ? 'takbeer' : 'full'}';
 
 final FlutterLocalNotificationsPlugin _notificationsPlugin =
     FlutterLocalNotificationsPlugin();
@@ -136,8 +146,7 @@ class NotificationService {
           if (message['type'] == 'habit') {
             final habitId = message['habitId'];
             if (habitId is int) {
-              recorded =
-                  await _recordHabitReminderResponse(habitId, actionId);
+              recorded = await _recordHabitReminderResponse(habitId, actionId);
             }
           } else {
             final prayerName = message['prayerName'];
@@ -242,31 +251,39 @@ class NotificationService {
     }
   }
 
-  // A notification channel's sound can't be changed after it's first
-  // created, so the only way to have exactly one "Prayer Adhan" channel
-  // (rather than one per voice/Takbeer combination) while still letting the
-  // user change which voice plays is to delete and recreate this single
-  // channel whenever the voice or Takbeer-only setting changes. Call this
-  // once at startup and again after either setting is saved.
+  // A notification channel's sound is fixed at creation: recreating the same
+  // channel ID restores the previous sound rather than replacing it, which is
+  // why "Takbeer only" used to keep playing the full adhan. Each voice/Takbeer
+  // combination now has its own channel ID, and every other adhan variant is
+  // deleted, so system settings still shows exactly one "Prayer Adhan" entry.
   static Future<void> ensureAdhanChannelMatchesSettings() async {
     final plugin = _androidPlugin();
     if (plugin == null) return;
     final voice = PrayerSettings.adhanVoice;
     final takbeerOnly = PrayerSettings.adhanTakbeerOnly;
+    final wantedId = _adhanChannelIdFor(voice, takbeerOnly);
     try {
-      await plugin.deleteNotificationChannel(channelId: _kAdhanChannelId);
+      final existing = await plugin.getNotificationChannels() ??
+          const <AndroidNotificationChannel>[];
+      for (final channel in existing) {
+        final isAdhanChannel = channel.id == _kAdhanChannelId ||
+            channel.id.startsWith(_kAdhanChannelPrefix);
+        if (isAdhanChannel && channel.id != wantedId) {
+          await plugin.deleteNotificationChannel(channelId: channel.id);
+        }
+      }
       await plugin.createNotificationChannel(AndroidNotificationChannel(
-        _kAdhanChannelId,
+        wantedId,
         _kAdhanChannelName,
         description: 'Plays the adhan (reciter voice) at prayer time',
         importance: Importance.high,
         sound: RawResourceAndroidNotificationSound(
             _adhanSoundResource(voice, takbeerOnly)),
       ));
-      _log('Adhan channel recreated for voice=${voice.id}, '
-          'takbeerOnly=$takbeerOnly');
+      _log('Adhan channel ready: $wantedId '
+          '(voice=${voice.id}, takbeerOnly=$takbeerOnly)');
     } catch (e) {
-      _log('Failed recreating adhan channel: $e');
+      _log('Failed preparing adhan channel: $e');
     }
   }
 
@@ -280,13 +297,13 @@ class NotificationService {
     final plugin = _androidPlugin();
     if (plugin == null) return;
     try {
-      final channels =
-          await plugin.getNotificationChannels() ??
-              const <AndroidNotificationChannel>[];
+      final channels = await plugin.getNotificationChannels() ??
+          const <AndroidNotificationChannel>[];
       final legacyGroupIds = <String>{};
       for (final channel in channels) {
         if (channel.id == _kChannelId ||
             channel.id == _kAdhanChannelId ||
+            channel.id.startsWith(_kAdhanChannelPrefix) ||
             channel.id == _kHabitReminderChannelId) {
           continue;
         }
@@ -428,7 +445,7 @@ class NotificationService {
               scheduledDate: tz.TZDateTime.from(prayerTimes[i], tz.local),
               notificationDetails: NotificationDetails(
                 android: AndroidNotificationDetails(
-                  _kAdhanChannelId,
+                  _adhanChannelIdFor(voice, takbeerOnly),
                   _kAdhanChannelName,
                   channelDescription: 'Plays the adhan at prayer time',
                   importance: Importance.high,
@@ -557,8 +574,7 @@ class NotificationService {
         ),
       );
       final payload = '$_kHabitReminderPayloadPrefix$habitId';
-      final occurrences =
-          _habitReminderOccurrences(habit, now, hour, minute);
+      final occurrences = _habitReminderOccurrences(habit, now, hour, minute);
 
       for (final occurrence in occurrences) {
         try {
@@ -671,8 +687,8 @@ class NotificationService {
   ) {
     if (days == 0) return base;
     final date = DateTime(baseDate.year, baseDate.month, baseDate.day + days);
-    return tz.TZDateTime(tz.local, date.year, date.month, date.day, hour,
-        minute);
+    return tz.TZDateTime(
+        tz.local, date.year, date.month, date.day, hour, minute);
   }
 
   static tz.TZDateTime _nextDailyOccurrence(
@@ -825,8 +841,8 @@ void _applyResponse(NotificationResponse response) async {
   // the habit with that database id, rather than looking a prayer up by
   // name. Only YES_NO habits include the Yes/No actions.
   if (payload.startsWith(_kHabitReminderPayloadPrefix)) {
-    final habitId = int.tryParse(
-        payload.substring(_kHabitReminderPayloadPrefix.length));
+    final habitId =
+        int.tryParse(payload.substring(_kHabitReminderPayloadPrefix.length));
     if (habitId == null) {
       _log('Invalid habit reminder payload: $payload');
       return;
@@ -846,8 +862,7 @@ void _applyResponse(NotificationResponse response) async {
         return;
       }
     }
-    final recorded =
-        await _recordHabitReminderResponse(habitId, actionId);
+    final recorded = await _recordHabitReminderResponse(habitId, actionId);
     if (recorded && !_isBackgroundResponse) {
       NotificationService.habitDataRevision.value++;
     }
