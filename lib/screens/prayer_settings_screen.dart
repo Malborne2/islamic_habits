@@ -500,7 +500,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                       : '${_methodName(l10n, _method)} · '
                           '${_madhab == Madhab.hanafi ? l10n.hanafiLabel : l10n.shafiLabel}',
                   style: TextStyle(
-                      color: Theme.of(context).colorScheme.primary,
+                      color: brandAccent(context),
                       fontWeight: FontWeight.w600),
                 )
               else ...[
