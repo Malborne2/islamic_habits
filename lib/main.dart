@@ -33,7 +33,7 @@ class IslamicHabits extends StatelessWidget {
         return MaterialApp(
           onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
           debugShowCheckedModeBanner: false,
-          navigatorObservers: [appRouteObserver],
+          navigatorObservers: [appRouteObserver, appPageObserver],
           home: LoadingScreen(),
           theme: state.themeData,
           locale: locale,

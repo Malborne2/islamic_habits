@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:islamic_habits/components/habit_button.dart';
 import 'package:islamic_habits/utility/data_access_object.dart';
+import 'package:islamic_habits/utility/notification_service.dart';
 import 'package:islamic_habits/utility/functions.dart';
 
 class Habit {
@@ -318,6 +319,9 @@ class Habit {
       };
     }
     HabitDao().updateHabit(this);
+    if (key == DateFormat('yyyy-MM-dd').format(DateTime.now())) {
+      NotificationService.onTodayLogged(this);
+    }
   }
 
   bool isHabitDay(DateTime today) {

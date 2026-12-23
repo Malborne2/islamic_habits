@@ -3,12 +3,14 @@ import 'dart:ui';
 
 import 'package:android_intent_plus/android_intent.dart';
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter/foundation.dart' show ValueNotifier, debugPrint;
+import 'package:flutter/foundation.dart'
+    show ValueNotifier, debugPrint, visibleForTesting;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:islamic_habits/l10n/generated/app_localizations.dart';
+import 'package:islamic_habits/components/habit_button.dart' show Status;
 import 'package:islamic_habits/utility/constants.dart';
 import 'package:islamic_habits/utility/data_access_object.dart';
 import 'package:islamic_habits/utility/habit.dart';
@@ -51,12 +53,13 @@ const int _kHabitReminderIdStride = 64;
 const int _kRepeatingReminderHorizon = 30;
 const String _kHabitUpdatePortName = 'islamic_habits_habit_updates';
 
-class _HabitReminderOccurrence {
+@visibleForTesting
+class HabitReminderOccurrence {
   final int slot;
   final tz.TZDateTime date;
   final DateTimeComponents? repeat;
 
-  const _HabitReminderOccurrence({
+  const HabitReminderOccurrence({
     required this.slot,
     required this.date,
     this.repeat,
@@ -165,8 +168,9 @@ class NotificationService {
     _habitUpdatePortRegistered = true;
   }
 
-  static Future<void> initialize() async {
-    _ensureHabitUpdatePort();
+  static bool _timeZoneReady = false;
+
+  static Future<void> _configureTimeZone() async {
     tz.initializeTimeZones();
     // Without this, tz.local silently stays UTC, so every zonedSchedule
     // below computes the wrong wall-clock instant — in most timezones that
@@ -194,6 +198,12 @@ class NotificationService {
       // than crashing, though reminder times will be off until this works.
       _log('Failed to resolve device timezone, staying on UTC: $e');
     }
+    _timeZoneReady = true;
+  }
+
+  static Future<void> initialize() async {
+    _ensureHabitUpdatePort();
+    await _configureTimeZone();
     const androidSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
     const initSettings = InitializationSettings(android: androidSettings);
@@ -422,6 +432,9 @@ class NotificationService {
     ];
     final now = DateTime.now();
 
+    // A prayer that is already ticked or answered needs no "did you pray?".
+    final logged = await _prayersLoggedToday();
+
     for (int i = 0; i < prayerTimes.length; i++) {
       final mode = PrayerSettings.prayerModes[i];
       // The payload stays the canonical English key so it always matches
@@ -476,42 +489,133 @@ class NotificationService {
         continue;
       }
 
+      if (logged.contains(i)) {
+        _log('  [$i] ${kPrayersNames[i]}: already logged, no reminder');
+        continue;
+      }
+
       final reminderTime = prayerTimes[i].add(const Duration(minutes: 30));
       if (reminderTime.isBefore(now)) {
         _log('  [$i] ${kPrayersNames[i]}: reminder time $reminderTime '
             'already passed, skipped');
         continue;
       }
-      await _notificationsPlugin.zonedSchedule(
-        id: i,
-        title: l10n.notificationReminderTitle,
-        body: l10n.notificationReminderBody(displayName),
-        scheduledDate: tz.TZDateTime.from(reminderTime, tz.local),
-        notificationDetails: NotificationDetails(
-          android: AndroidNotificationDetails(
-            _kChannelId,
-            _kChannelName,
-            channelDescription: 'Reminders to log your prayer habits',
-            importance: Importance.high,
-            priority: Priority.high,
-            // The reminder is vibration-only; adhan mode (when enabled for
-            // a prayer) plays the reciter at prayer time instead.
-            playSound: false,
-            enableVibration: true,
-            actions: <AndroidNotificationAction>[
-              AndroidNotificationAction('yes', l10n.notificationYes,
-                  cancelNotification: true),
-              AndroidNotificationAction('no', l10n.notificationNo,
-                  cancelNotification: true),
-            ],
-          ),
-        ),
-        androidScheduleMode: scheduleMode,
-        payload: habitPrayerName,
-      );
+      await _schedulePrayerReminder(i, reminderTime, scheduleMode, l10n);
       _log('  [$i] ${kPrayersNames[i]}: reminder scheduled for '
           '$reminderTime (payload=$habitPrayerName)');
     }
+  }
+
+  static Future<void> _schedulePrayerReminder(int i, DateTime time,
+      AndroidScheduleMode scheduleMode, AppLocalizations l10n) async {
+    final displayName = _localizedPrayerName(l10n, i);
+    await _notificationsPlugin.zonedSchedule(
+      id: i,
+      title: l10n.notificationReminderTitle,
+      body: l10n.notificationReminderBody(displayName),
+      scheduledDate: tz.TZDateTime.from(time, tz.local),
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          _kChannelId,
+          _kChannelName,
+          channelDescription: 'Reminders to log your prayer habits',
+          importance: Importance.high,
+          priority: Priority.high,
+          // The reminder is vibration-only; adhan mode (when enabled for
+          // a prayer) plays the reciter at prayer time instead.
+          playSound: false,
+          enableVibration: true,
+          actions: <AndroidNotificationAction>[
+            AndroidNotificationAction('yes', l10n.notificationYes,
+                cancelNotification: true),
+            AndroidNotificationAction('no', l10n.notificationNo,
+                cancelNotification: true),
+          ],
+        ),
+      ),
+      androidScheduleMode: scheduleMode,
+      // The canonical English key, so it matches the stored habit name.
+      payload: kPrayersNames[i],
+    );
+  }
+
+  static Future<Set<int>> _prayersLoggedToday() async {
+    try {
+      final habits = await HabitDao().getActive();
+      final today = DateTime.now();
+      return {
+        for (var i = 0; i < kPrayersNames.length; i++)
+          if (habits.any((h) =>
+              h.name == '${kPrayersNames[i]} Prayer' && h.hasData(today)))
+            i,
+      };
+    } catch (e) {
+      _log('Could not read logged prayers: $e');
+      return const <int>{};
+    }
+  }
+
+  static Future<AndroidScheduleMode> _scheduleMode() async =>
+      await _androidPlugin()?.canScheduleExactNotifications() == true
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle;
+
+  static Future<void> _sync = Future<void>.value();
+
+  /// Completes when the reminder updates started by [onTodayLogged] are done.
+  static Future<void> get pendingSync => _sync;
+
+  /// Brings the reminders in line with what was just logged (or unlogged) for
+  /// today: a finished habit's reminder is removed, an undone one comes back.
+  /// Updates run one at a time, so quick taps can't interleave.
+  static void onTodayLogged(Habit habit) {
+    _sync = _sync.then((_) async {
+      try {
+        if (!_timeZoneReady) await _configureTimeZone();
+        await _syncPrayerReminder(habit);
+        await _syncHabitReminder(habit);
+      } catch (e) {
+        _log('Could not update reminders for "${habit.name}": $e');
+      }
+    });
+  }
+
+  static Future<void> _syncPrayerReminder(Habit habit) async {
+    final i = kPrayersNames.indexWhere((p) => habit.name == '$p Prayer');
+    if (i < 0) return;
+    final now = DateTime.now();
+    if (habit.hasData(now)) {
+      await _notificationsPlugin.cancel(id: i);
+      return;
+    }
+    if (!PrayerSettings.remindersEnabled) return;
+    final prayer = PrayerHelper.fromSettings();
+    final time = [
+      prayer.getFajr(),
+      prayer.getDhuhr(),
+      prayer.getAsr(),
+      prayer.getMaghrib(),
+      prayer.getIsha(),
+    ][i]
+        .add(const Duration(minutes: 30));
+    if (time.isBefore(now)) return;
+    await _schedulePrayerReminder(
+        i, time, await _scheduleMode(), await _currentLocalizations());
+  }
+
+  static Future<void> _syncHabitReminder(Habit habit) async {
+    final id = habit.id;
+    if (id == null || !habit.hasReminder || habit.archived) return;
+    final done = habit.getStatus(DateTime.now()) == Status.SUCCESS;
+    // Cancelling also removes a reminder that is already showing, so only do it
+    // for a finished habit, or for interval habits whose slots shift.
+    if (done || habit.habitDays == HabitDays.REPEATING) {
+      for (var slot = 0; slot < _kRepeatingReminderHorizon; slot++) {
+        await _notificationsPlugin.cancel(id: _habitReminderId(id, slot));
+      }
+    }
+    await _scheduleHabitReminder(
+        habit, await _currentLocalizations(), await _scheduleMode());
   }
 
   // Clears the previously scheduled habit reminders and schedules them again
@@ -536,64 +640,68 @@ class NotificationService {
 
     final habits = await HabitDao().getActive();
     final l10n = await _currentLocalizations();
-    final canExact = await _androidPlugin()?.canScheduleExactNotifications();
-    final scheduleMode = canExact == true
-        ? AndroidScheduleMode.exactAllowWhileIdle
-        : AndroidScheduleMode.inexactAllowWhileIdle;
-    final now = tz.TZDateTime.now(tz.local);
-    _log('scheduleHabitReminders: canExact=$canExact, using $scheduleMode, '
-        'now=$now, tz.local=${tz.local.name}');
+    final scheduleMode = await _scheduleMode();
+    _log(
+        'scheduleHabitReminders: using $scheduleMode, tz.local=${tz.local.name}');
 
     for (final habit in habits) {
-      final habitId = habit.id;
-      final minutes = habit.reminderMinutes;
-      if (!habit.reminderEnabled || habitId == null || minutes == null) {
-        continue;
-      }
-      final hour = minutes ~/ 60;
-      final minute = minutes % 60;
-      final displayName = localizedHabitNameFromL10n(l10n, habit.name);
-      final actions = habit.type == HabitType.YES_NO
-          ? <AndroidNotificationAction>[
-              AndroidNotificationAction('yes', l10n.notificationYes,
-                  cancelNotification: true),
-              AndroidNotificationAction('no', l10n.notificationNo,
-                  cancelNotification: true),
-            ]
-          : null;
-      final details = NotificationDetails(
-        android: AndroidNotificationDetails(
-          _kHabitReminderChannelId,
-          _kHabitReminderChannelName,
-          channelDescription: 'Reminders for your habits',
-          importance: Importance.high,
-          priority: Priority.high,
-          playSound: false,
-          enableVibration: true,
-          actions: actions,
-        ),
-      );
-      final payload = '$_kHabitReminderPayloadPrefix$habitId';
-      final occurrences = _habitReminderOccurrences(habit, now, hour, minute);
+      await _scheduleHabitReminder(habit, l10n, scheduleMode);
+    }
+  }
 
-      for (final occurrence in occurrences) {
-        try {
-          await plugin.zonedSchedule(
-            id: _habitReminderId(habitId, occurrence.slot),
-            title: l10n.notificationHabitReminderTitle,
-            body: l10n.notificationHabitReminderBody(displayName),
-            scheduledDate: occurrence.date,
-            notificationDetails: details,
-            androidScheduleMode: scheduleMode,
-            matchDateTimeComponents: occurrence.repeat,
-            payload: payload,
-          );
-          _log('Habit "$displayName" reminder scheduled for '
-              '${occurrence.date} (repeat=${occurrence.repeat}, '
-              'id=${_habitReminderId(habitId, occurrence.slot)})');
-        } catch (e) {
-          _log('Habit "$displayName" reminder schedule FAILED: $e');
-        }
+  static Future<void> _scheduleHabitReminder(Habit habit, AppLocalizations l10n,
+      AndroidScheduleMode scheduleMode) async {
+    final plugin = _notificationsPlugin;
+    final now = tz.TZDateTime.now(tz.local);
+    final habitId = habit.id;
+    final minutes = habit.reminderMinutes;
+    if (!habit.reminderEnabled || habitId == null || minutes == null) {
+      return;
+    }
+    final hour = minutes ~/ 60;
+    final minute = minutes % 60;
+    final displayName = localizedHabitNameFromL10n(l10n, habit.name);
+    final actions = habit.type == HabitType.YES_NO
+        ? <AndroidNotificationAction>[
+            AndroidNotificationAction('yes', l10n.notificationYes,
+                cancelNotification: true),
+            AndroidNotificationAction('no', l10n.notificationNo,
+                cancelNotification: true),
+          ]
+        : null;
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        _kHabitReminderChannelId,
+        _kHabitReminderChannelName,
+        channelDescription: 'Reminders for your habits',
+        importance: Importance.high,
+        priority: Priority.high,
+        playSound: false,
+        enableVibration: true,
+        actions: actions,
+      ),
+    );
+    final payload = '$_kHabitReminderPayloadPrefix$habitId';
+    final occurrences = habitReminderOccurrences(habit, now, hour, minute,
+        doneToday: habit.getStatus(DateTime.now()) == Status.SUCCESS);
+
+    for (final occurrence in occurrences) {
+      try {
+        await plugin.zonedSchedule(
+          id: _habitReminderId(habitId, occurrence.slot),
+          title: l10n.notificationHabitReminderTitle,
+          body: l10n.notificationHabitReminderBody(displayName),
+          scheduledDate: occurrence.date,
+          notificationDetails: details,
+          androidScheduleMode: scheduleMode,
+          matchDateTimeComponents: occurrence.repeat,
+          payload: payload,
+        );
+        _log('Habit "$displayName" reminder scheduled for '
+            '${occurrence.date} (repeat=${occurrence.repeat}, '
+            'id=${_habitReminderId(habitId, occurrence.slot)})');
+      } catch (e) {
+        _log('Habit "$displayName" reminder schedule FAILED: $e');
       }
     }
   }
@@ -601,31 +709,25 @@ class NotificationService {
   static int _habitReminderId(int habitId, int slot) =>
       _kHabitReminderIdBase + habitId * _kHabitReminderIdStride + slot;
 
-  // Builds the future reminder slots for one habit. Daily and weekly-count
-  // habits repeat every day; weekday habits repeat weekly on each selected
-  // day; interval habits expose their next occurrences, because Android's
-  // local notifications can only repeat daily or weekly, not every N days.
-  static List<_HabitReminderOccurrence> _habitReminderOccurrences(
+  // Builds the future reminder slots for one habit. Daily and weekday habits
+  // repeat weekly on each of their days; interval habits expose their next
+  // occurrences, because Android's local notifications can only repeat daily or
+  // weekly, not every N days.
+  //
+  // With [doneToday], today's reminder is left out. A repeating alarm always
+  // fires at the next matching time whatever date it is given, so today's
+  // weekday becomes a single alarm a week out; the next reschedule makes it
+  // repeat again.
+  @visibleForTesting
+  static List<HabitReminderOccurrence> habitReminderOccurrences(
     Habit habit,
     tz.TZDateTime now,
     int hour,
-    int minute,
-  ) {
-    if (habit.habitDays == HabitDays.DAYS_OF_WEEK) {
-      final weekdays = (habit.habitPeriod ?? const <int>[])
-          .where((day) => day >= DateTime.monday && day <= DateTime.sunday)
-          .toSet()
-          .toList()
-        ..sort();
-      return <_HabitReminderOccurrence>[
-        for (var slot = 0; slot < weekdays.length; slot++)
-          _HabitReminderOccurrence(
-            slot: slot,
-            date: _nextWeekdayOccurrence(now, weekdays[slot], hour, minute),
-            repeat: DateTimeComponents.dayOfWeekAndTime,
-          ),
-      ];
-    }
+    int minute, {
+    required bool doneToday,
+  }) {
+    bool isToday(DateTime d) =>
+        d.year == now.year && d.month == now.month && d.day == now.day;
 
     if (habit.habitDays == HabitDays.REPEATING) {
       final interval = habit.habitPeriod?.first ?? 1;
@@ -647,7 +749,7 @@ class NotificationService {
         hour,
         minute,
       );
-      if (daysUntilNext == 0 && !scheduled.isAfter(now)) {
+      if (daysUntilNext == 0 && (doneToday || !scheduled.isAfter(now))) {
         date = DateTime(date.year, date.month, date.day + period);
         scheduled = tz.TZDateTime(
           tz.local,
@@ -658,24 +760,46 @@ class NotificationService {
           minute,
         );
       }
-      return <_HabitReminderOccurrence>[
+      return <HabitReminderOccurrence>[
         for (var slot = 0; slot < _kRepeatingReminderHorizon; slot++)
-          _HabitReminderOccurrence(
+          HabitReminderOccurrence(
             slot: slot,
             date: _datePlusDays(scheduled, date, slot * period, hour, minute),
           ),
       ];
     }
 
-    // EVERYDAY and TIMES_PER_WEEK habits can be logged on any day, so they
-    // keep a single daily repeating reminder.
-    return <_HabitReminderOccurrence>[
-      _HabitReminderOccurrence(
-        slot: 0,
-        date: _nextDailyOccurrence(now, hour, minute),
-        repeat: DateTimeComponents.time,
-      ),
+    // EVERYDAY and TIMES_PER_WEEK habits can be logged on any day. They use
+    // one weekly slot per weekday rather than one daily alarm, so that a single
+    // day can be skipped.
+    final weekdays = habit.habitDays == HabitDays.DAYS_OF_WEEK
+        ? ((habit.habitPeriod ?? const <int>[])
+            .where((day) => day >= DateTime.monday && day <= DateTime.sunday)
+            .toSet()
+            .toList()
+          ..sort())
+        : List<int>.generate(7, (i) => i + 1);
+    return <HabitReminderOccurrence>[
+      for (var slot = 0; slot < weekdays.length; slot++)
+        _weekly(slot, _nextWeekdayOccurrence(now, weekdays[slot], hour, minute),
+            skip: doneToday, isToday: isToday),
     ];
+  }
+
+  static HabitReminderOccurrence _weekly(int slot, tz.TZDateTime next,
+      {required bool skip, required bool Function(DateTime) isToday}) {
+    if (skip && isToday(next)) {
+      return HabitReminderOccurrence(
+        slot: slot,
+        date: tz.TZDateTime(tz.local, next.year, next.month, next.day + 7,
+            next.hour, next.minute),
+      );
+    }
+    return HabitReminderOccurrence(
+      slot: slot,
+      date: next,
+      repeat: DateTimeComponents.dayOfWeekAndTime,
+    );
   }
 
   static tz.TZDateTime _datePlusDays(
@@ -689,32 +813,6 @@ class NotificationService {
     final date = DateTime(baseDate.year, baseDate.month, baseDate.day + days);
     return tz.TZDateTime(
         tz.local, date.year, date.month, date.day, hour, minute);
-  }
-
-  static tz.TZDateTime _nextDailyOccurrence(
-    tz.TZDateTime now,
-    int hour,
-    int minute,
-  ) {
-    var scheduled = tz.TZDateTime(
-      tz.local,
-      now.year,
-      now.month,
-      now.day,
-      hour,
-      minute,
-    );
-    if (!scheduled.isAfter(now)) {
-      scheduled = tz.TZDateTime(
-        tz.local,
-        now.year,
-        now.month,
-        now.day + 1,
-        hour,
-        minute,
-      );
-    }
-    return scheduled;
   }
 
   static tz.TZDateTime _nextWeekdayOccurrence(
@@ -925,6 +1023,7 @@ Future<bool> _recordHabitReminderResponse(int habitId, String actionId) async {
   }
   habit.setHabitDataValue(DateTime.now(), actionId == 'yes' ? 1 : 0);
   await dao.updateHabit(habit);
+  await NotificationService.pendingSync;
   _log('Recorded $actionId for habit "${habit.name}" '
       '(background=$_isBackgroundResponse)');
   return true;
@@ -950,6 +1049,7 @@ Future<bool> _recordHabitResponse(String prayerName, String actionId) async {
   // was silently lost — nothing ever wrote the Yes/No answer back to the
   // database, so the habit's data never actually changed.
   await dao.updateHabit(habit);
+  await NotificationService.pendingSync;
   _log('Recorded $actionId for "$habitName" '
       '(background=$_isBackgroundResponse)');
   return true;

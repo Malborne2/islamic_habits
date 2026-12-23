@@ -55,14 +55,14 @@ class _MainScreenState extends State<MainScreen>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final route = ModalRoute.of(context);
-    if (route != null) appRouteObserver.subscribe(this, route);
+    if (route is PageRoute) appPageObserver.subscribe(this, route);
   }
 
   @override
   void dispose() {
     _countdownTimer?.cancel();
     NotificationService.habitDataRevision.removeListener(_onHabitDataChanged);
-    appRouteObserver.unsubscribe(this);
+    appPageObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

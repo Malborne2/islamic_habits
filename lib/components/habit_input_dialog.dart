@@ -110,6 +110,9 @@ class _HabitInputDialogState extends State<HabitInputDialog> {
               textAlign: TextAlign.center,
               cursorColor: brandAccent(context),
               decoration: habitTextFieldDecoration(context),
+              // So typing replaces the old number instead of adding to it.
+              onTap: () => _controller.selection = TextSelection(
+                  baseOffset: 0, extentOffset: _controller.text.length),
               onChanged: (v) {
                 setState(() {
                   value = double.tryParse(v) ?? value;
