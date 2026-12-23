@@ -1,60 +1,39 @@
 import 'package:adhan/adhan.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:islamic_habits/components/prayer_time.dart';
+import 'package:islamic_habits/utility/day_times.dart';
 import 'package:islamic_habits/utility/prayer_settings.dart';
 
 class PrayerHelper {
-  final double latitude;
-  final double longitude;
-  final CalculationParameters parameters;
   final DateTime dateTime;
-  final PrayerTimes adhan;
+  final DayTimes adhan;
 
-  PrayerHelper({
-    required this.latitude,
-    required this.longitude,
-    required this.parameters,
-    required this.dateTime,
-  }) : adhan = PrayerTimes(
-          Coordinates(latitude, longitude),
-          DateComponents.from(dateTime),
-          parameters,
-        );
+  PrayerHelper.fromSettings({DateTime? dateTime})
+      : this._(dateTime ?? DateTime.now());
 
-  factory PrayerHelper.fromSettings({DateTime? dateTime}) {
-    return PrayerHelper(
-      latitude: PrayerSettings.latitude,
-      longitude: PrayerSettings.longitude,
-      parameters: PrayerSettings.getParameters(),
-      dateTime: dateTime ?? DateTime.now(),
-    );
-  }
+  PrayerHelper._(this.dateTime) : adhan = PrayerSettings.timesFor(dateTime);
 
   Prayer currentPrayer() {
     return adhan.currentPrayer();
   }
+
+  DateTime _tomorrowFajr() => PrayerSettings.timesFor(
+          DateTime.now().add(const Duration(days: 1)))
+      .fajr;
 
   DateTime getNextPrayerTime() {
     final nextPrayer = adhan.nextPrayer();
     if (nextPrayer != Prayer.none) {
       return adhan.timeForPrayer(nextPrayer)!;
     }
-    return PrayerTimes(
-      Coordinates(latitude, longitude),
-      DateComponents.from(DateTime.now().add(const Duration(days: 1))),
-      parameters,
-    ).fajr;
+    return _tomorrowFajr();
   }
 
   DateTime getLaterPrayerTime() {
     final laterPrayerName = getLaterPrayerName();
     switch (laterPrayerName) {
       case 'Fajr':
-        return PrayerTimes(
-          Coordinates(latitude, longitude),
-          DateComponents.from(DateTime.now().add(const Duration(days: 1))),
-          parameters,
-        ).fajr;
+        return _tomorrowFajr();
       case 'Dhuhr':
         return getDhuhr();
       case 'Asr':

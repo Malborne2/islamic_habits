@@ -845,4 +845,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get moveHabitDown => 'انتقال به پایین';
+
+  @override
+  String get autoPrayerSettingsLabel => 'تنظیمات خودکار';
+
+  @override
+  String get autoPrayerSettingsHint =>
+      'بر اساس کشور شهر شما انتخاب می‌شود. برای تنظیم دستی خاموش کنید.';
 }

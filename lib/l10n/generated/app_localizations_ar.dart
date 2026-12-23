@@ -849,4 +849,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moveHabitDown => 'تحريك لأسفل';
+
+  @override
+  String get autoPrayerSettingsLabel => 'إعدادات تلقائية';
+
+  @override
+  String get autoPrayerSettingsHint =>
+      'تُختار حسب بلد مدينتك. أوقفها لضبطها بنفسك.';
 }

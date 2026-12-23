@@ -1,4 +1,7 @@
 import 'package:adhan/adhan.dart';
+import 'package:islamic_habits/utility/auto_prayer_settings.dart';
+import 'package:islamic_habits/utility/day_times.dart';
+import 'package:islamic_habits/utility/local_timetables.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Per-prayer notification behavior, selected via the bell icon on the
@@ -60,6 +63,15 @@ class PrayerSettings {
   static CalculationMethod calculationMethod = CalculationMethod.qatar;
   static Madhab madhab = Madhab.shafi;
   static PrayerAdjustments adjustments = PrayerAdjustments();
+  // Method, madhab and high-latitude rule follow the chosen city's country.
+  static bool autoSettings = true;
+  // A published local timetable that replaces the method settings.
+  static String? profile;
+  // Only used when calculationMethod is `other`.
+  static double? customFajrAngle;
+  static double? customIshaAngle;
+  static HighLatitudeRule highLatitudeRule =
+      HighLatitudeRule.middle_of_the_night;
   static bool remindersEnabled = false;
   static List<PrayerNotifyMode> prayerModes =
       List.filled(5, PrayerNotifyMode.notify);
@@ -85,6 +97,11 @@ class PrayerSettings {
   static const _kPrayerModes = 'PrayerNotifyModes';
   static const _kAdhanVoice = 'AdhanVoice';
   static const _kAdhanTakbeerOnly = 'AdhanTakbeerOnly';
+  static const _kAuto = 'PrayerAutoSettings';
+  static const _kProfile = 'PrayerProfile';
+  static const _kFajrAngle = 'PrayerFajrAngle';
+  static const _kIshaAngle = 'PrayerIshaAngle';
+  static const _kHighLatitude = 'PrayerHighLatitudeRule';
 
   static Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -103,6 +120,18 @@ class PrayerSettings {
     if (madhabName != null) {
       madhab = Madhab.values
           .firstWhere((m) => m.name == madhabName, orElse: () => madhab);
+    }
+
+    // Installs that already saved a method keep it until they pick a city.
+    autoSettings = prefs.getBool(_kAuto) ?? methodName == null;
+    profile = prefs.getString(_kProfile);
+    customFajrAngle = prefs.getDouble(_kFajrAngle);
+    customIshaAngle = prefs.getDouble(_kIshaAngle);
+    final ruleName = prefs.getString(_kHighLatitude);
+    if (ruleName != null) {
+      highLatitudeRule = HighLatitudeRule.values.firstWhere(
+          (r) => r.name == ruleName,
+          orElse: () => highLatitudeRule);
     }
 
     adjustments = PrayerAdjustments(
@@ -153,6 +182,17 @@ class PrayerSettings {
     await prefs.setString(_kCity, cityName);
     await prefs.setString(_kMethod, calculationMethod.name);
     await prefs.setString(_kMadhab, madhab.name);
+    await prefs.setBool(_kAuto, autoSettings);
+    if (profile == null) {
+      await prefs.remove(_kProfile);
+    } else {
+      await prefs.setString(_kProfile, profile!);
+    }
+    await prefs.setString(_kHighLatitude, highLatitudeRule.name);
+    if (customFajrAngle != null && customIshaAngle != null) {
+      await prefs.setDouble(_kFajrAngle, customFajrAngle!);
+      await prefs.setDouble(_kIshaAngle, customIshaAngle!);
+    }
     await prefs.setInt(_kAdjFajr, adjustments.fajr);
     await prefs.setInt(_kAdjDhuhr, adjustments.dhuhr);
     await prefs.setInt(_kAdjAsr, adjustments.asr);
@@ -166,8 +206,50 @@ class PrayerSettings {
     await prefs.setBool(_kRemindersEnabled, value);
   }
 
+  static void applyPlace(String countryCode, double lat, double lon) {
+    applyCountry(countryCode);
+    profile = localTimetableFor(countryCode, lat, lon);
+    // That mosque's timetable uses the Hanafi Asr.
+    if (profile == birminghamCentral) madhab = Madhab.hanafi;
+  }
+
+  static DayTimes timesFor(DateTime date) {
+    final at = Coordinates(latitude, longitude);
+    final local = localTimes(profile, date,
+        latitude: latitude,
+        longitude: longitude,
+        madhab: madhab,
+        adjustments: adjustments);
+    if (local != null) return local;
+    final t = PrayerTimes(at, DateComponents.from(date), getParameters());
+    return DayTimes(
+      fajr: t.fajr,
+      sunrise: t.sunrise,
+      dhuhr: t.dhuhr,
+      asr: t.asr,
+      maghrib: t.maghrib,
+      isha: t.isha,
+    );
+  }
+
+  static void applyCountry(String countryCode) {
+    profile = null;
+    final choice = countryMethodFor(countryCode);
+    calculationMethod = choice.method;
+    customFajrAngle = choice.fajrAngle;
+    customIshaAngle = choice.ishaAngle;
+    madhab = choice.madhab;
+    highLatitudeRule = highLatitudeRuleFor(choice);
+  }
+
   static CalculationParameters getParameters() {
-    final params = calculationMethod.getParameters();
+    final params = calculationMethod == CalculationMethod.other &&
+            customFajrAngle != null &&
+            customIshaAngle != null
+        ? CalculationParameters(
+            fajrAngle: customFajrAngle!, ishaAngle: customIshaAngle)
+        : calculationMethod.getParameters();
+    if (params.ishaAngle != null) params.highLatitudeRule = highLatitudeRule;
     params.madhab = madhab;
     params.adjustments = adjustments;
     return params;

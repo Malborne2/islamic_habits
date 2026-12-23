@@ -338,5 +338,7 @@
   "reorderHabitsHint": "Drag a habit by its handle, or use the arrows, to change its order.",
   "reorderDoneAction": "Done",
   "moveHabitUp": "Move up",
-  "moveHabitDown": "Move down"
+  "moveHabitDown": "Move down",
+  "autoPrayerSettingsLabel": "Automatic settings",
+  "autoPrayerSettingsHint": "Chosen for your city's country. Turn off to set them yourself."
 }

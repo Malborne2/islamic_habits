@@ -1647,6 +1647,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move down'**
   String get moveHabitDown;
+
+  /// No description provided for @autoPrayerSettingsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic settings'**
+  String get autoPrayerSettingsLabel;
+
+  /// No description provided for @autoPrayerSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen for your city\'s country. Turn off to set them yourself.'**
+  String get autoPrayerSettingsHint;
 }
 
 class _AppLocalizationsDelegate

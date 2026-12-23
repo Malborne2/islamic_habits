@@ -341,5 +341,7 @@
   "reorderHabitsHint": "ハンドルをドラッグするか矢印を使って順序を変更します。",
   "reorderDoneAction": "完了",
   "moveHabitUp": "上へ移動",
-  "moveHabitDown": "下へ移動"
+  "moveHabitDown": "下へ移動",
+  "autoPrayerSettingsLabel": "自動設定",
+  "autoPrayerSettingsHint": "都市の国に合わせて選ばれます。自分で設定するにはオフにしてください。"
 }

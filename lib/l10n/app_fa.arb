@@ -341,5 +341,7 @@
   "reorderHabitsHint": "برای تغییر ترتیب، عادت را از دستگیره بکشید یا از فلش‌ها استفاده کنید.",
   "reorderDoneAction": "انجام شد",
   "moveHabitUp": "انتقال به بالا",
-  "moveHabitDown": "انتقال به پایین"
+  "moveHabitDown": "انتقال به پایین",
+  "autoPrayerSettingsLabel": "تنظیمات خودکار",
+  "autoPrayerSettingsHint": "بر اساس کشور شهر شما انتخاب می‌شود. برای تنظیم دستی خاموش کنید."
 }

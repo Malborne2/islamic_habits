@@ -821,4 +821,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get moveHabitDown => '下へ移動';
+
+  @override
+  String get autoPrayerSettingsLabel => '自動設定';
+
+  @override
+  String get autoPrayerSettingsHint => '都市の国に合わせて選ばれます。自分で設定するにはオフにしてください。';
 }

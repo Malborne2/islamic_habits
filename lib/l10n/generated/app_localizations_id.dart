@@ -845,4 +845,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get moveHabitDown => 'Pindah ke bawah';
+
+  @override
+  String get autoPrayerSettingsLabel => 'Pengaturan otomatis';
+
+  @override
+  String get autoPrayerSettingsHint =>
+      'Dipilih sesuai negara kota Anda. Matikan untuk mengatur sendiri.';
 }

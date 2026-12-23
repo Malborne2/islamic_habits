@@ -341,5 +341,7 @@
   "reorderHabitsHint": "اسحب العادة من المقبض أو استخدم الأسهم لتغيير ترتيبها.",
   "reorderDoneAction": "تم",
   "moveHabitUp": "تحريك لأعلى",
-  "moveHabitDown": "تحريك لأسفل"
+  "moveHabitDown": "تحريك لأسفل",
+  "autoPrayerSettingsLabel": "إعدادات تلقائية",
+  "autoPrayerSettingsHint": "تُختار حسب بلد مدينتك. أوقفها لضبطها بنفسك."
 }

@@ -341,5 +341,7 @@
   "reorderHabitsHint": "Muuta järjestystä vetämällä tapaa kahvasta tai käyttämällä nuolia.",
   "reorderDoneAction": "Valmis",
   "moveHabitUp": "Siirrä ylös",
-  "moveHabitDown": "Siirrä alas"
+  "moveHabitDown": "Siirrä alas",
+  "autoPrayerSettingsLabel": "Automaattiset asetukset",
+  "autoPrayerSettingsHint": "Valitaan kaupunkisi maan mukaan. Poista käytöstä, jos haluat säätää itse."
 }

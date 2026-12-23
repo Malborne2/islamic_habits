@@ -849,4 +849,11 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get moveHabitDown => 'Siirrä alas';
+
+  @override
+  String get autoPrayerSettingsLabel => 'Automaattiset asetukset';
+
+  @override
+  String get autoPrayerSettingsHint =>
+      'Valitaan kaupunkisi maan mukaan. Poista käytöstä, jos haluat säätää itse.';
 }

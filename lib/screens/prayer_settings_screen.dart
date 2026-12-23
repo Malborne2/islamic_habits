@@ -5,8 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:islamic_habits/l10n/generated/app_localizations.dart';
 import 'package:islamic_habits/screens/city_picker_screen.dart';
 import 'package:islamic_habits/utility/adhan_voice_i18n.dart';
+import 'package:islamic_habits/utility/auto_prayer_settings.dart';
 import 'package:islamic_habits/utility/constants.dart';
+import 'package:islamic_habits/utility/local_timetables.dart';
 import 'package:islamic_habits/utility/notification_service.dart';
+import 'package:islamic_habits/utility/numeral_settings.dart';
 import 'package:islamic_habits/utility/prayer_settings.dart';
 import 'package:islamic_habits/utility/responsive.dart';
 import 'package:islamic_habits/utility/widget_service.dart';
@@ -58,6 +61,11 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
       TextEditingController(text: PrayerSettings.longitude.toString());
   late CalculationMethod _method = PrayerSettings.calculationMethod;
   late Madhab _madhab = PrayerSettings.madhab;
+  late bool _auto = PrayerSettings.autoSettings;
+  late String? _profile = PrayerSettings.profile;
+  late double? _fajrAngle = PrayerSettings.customFajrAngle;
+  late double? _ishaAngle = PrayerSettings.customIshaAngle;
+  late HighLatitudeRule _highLatitudeRule = PrayerSettings.highLatitudeRule;
   late final _fajrAdj =
       TextEditingController(text: PrayerSettings.adjustments.fajr.toString());
   late final _dhuhrAdj =
@@ -82,6 +90,8 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
   late final String _initialLonText;
   late final CalculationMethod _initialMethod;
   late final Madhab _initialMadhab;
+  late final bool _initialAuto;
+  late final String? _initialProfile;
   late final int _initialFajr;
   late final int _initialDhuhr;
   late final int _initialAsr;
@@ -101,6 +111,8 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
     _initialLonText = _lonController.text;
     _initialMethod = _method;
     _initialMadhab = _madhab;
+    _initialAuto = _auto;
+    _initialProfile = _profile;
     _initialFajr = _adjustmentValue(_fajrAdj);
     _initialDhuhr = _adjustmentValue(_dhuhrAdj);
     _initialAsr = _adjustmentValue(_asrAdj);
@@ -120,6 +132,8 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
       _lonController.text != _initialLonText ||
       _method != _initialMethod ||
       _madhab != _initialMadhab ||
+      _auto != _initialAuto ||
+      _profile != _initialProfile ||
       _adjustmentValue(_fajrAdj) != _initialFajr ||
       _adjustmentValue(_dhuhrAdj) != _initialDhuhr ||
       _adjustmentValue(_asrAdj) != _initialAsr ||
@@ -218,6 +232,13 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
     );
     if (result == null || !mounted) return;
     setState(() {
+      // Choosing a place re-applies that country's settings.
+      if (result is WorldCity) {
+        _applyAuto(result.countryCode, result.latitude, result.longitude);
+      } else if (result is CustomLocation) {
+        _applyAuto(nearestCountryCode(result.latitude, result.longitude),
+            result.latitude, result.longitude);
+      }
       if (result is WorldCity) {
         _cityLabel = localizedCityLabel(context, result);
         _latController.text = result.latitude.toString();
@@ -230,6 +251,43 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
     });
   }
 
+  // Stages a country's settings in the form; nothing persists until Save.
+  void _applyAuto(String countryCode, double latitude, double longitude) {
+    _profile = localTimetableFor(countryCode, latitude, longitude);
+    final choice = countryMethodFor(countryCode);
+    _auto = true;
+    _method = choice.method;
+    _fajrAngle = choice.fajrAngle;
+    _ishaAngle = choice.ishaAngle;
+    _madhab = _profile == birminghamCentral ? Madhab.hanafi : choice.madhab;
+    _highLatitudeRule = highLatitudeRuleFor(choice);
+  }
+
+  void _onAutoChanged(bool value) {
+    setState(() {
+      if (value) {
+        final lat =
+            double.tryParse(_latController.text) ?? PrayerSettings.latitude;
+        final lon =
+            double.tryParse(_lonController.text) ?? PrayerSettings.longitude;
+        _applyAuto(nearestCountryCode(lat, lon), lat, lon);
+      } else {
+        _auto = false;
+        _profile = null;
+      }
+    });
+  }
+
+  String _methodName(AppLocalizations l10n, CalculationMethod method) {
+    if (method != CalculationMethod.other || _fajrAngle == null) {
+      return _calculationMethodLabel(l10n, method);
+    }
+    String degrees(double v) =>
+        '${v == v.roundToDouble() ? v.toInt() : v}°';
+    return localizeDigits(
+        context, '${degrees(_fajrAngle!)} / ${degrees(_ishaAngle!)}');
+  }
+
   Future<void> _save() async {
     PrayerSettings.cityName = _cityLabel;
     PrayerSettings.latitude =
@@ -238,6 +296,11 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
         double.tryParse(_lonController.text) ?? PrayerSettings.longitude;
     PrayerSettings.calculationMethod = _method;
     PrayerSettings.madhab = _madhab;
+    PrayerSettings.autoSettings = _auto;
+    PrayerSettings.profile = _profile;
+    PrayerSettings.customFajrAngle = _fajrAngle;
+    PrayerSettings.customIshaAngle = _ishaAngle;
+    PrayerSettings.highLatitudeRule = _highLatitudeRule;
     PrayerSettings.adjustments = PrayerAdjustments(
       fajr: int.tryParse(_fajrAdj.text) ?? 0,
       dhuhr: int.tryParse(_dhuhrAdj.text) ?? 0,
@@ -422,39 +485,62 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                           .withValues(alpha: 0.6)),
                 ),
               ),
-              const SizedBox(height: 24),
-              Text(l10n.calculationMethodLabel,
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<CalculationMethod>(
-                initialValue: _method,
-                decoration: habitTextFieldDecoration(context),
-                items: CalculationMethod.values
-                    .map((m) => DropdownMenuItem(
-                        value: m,
-                        child: Text(_calculationMethodLabel(l10n, m))))
-                    .toList(),
-                onChanged: (value) {
-                  if (value != null) setState(() => _method = value);
-                },
+              const SizedBox(height: 16),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.autoPrayerSettingsLabel),
+                subtitle: Text(l10n.autoPrayerSettingsHint),
+                value: _auto,
+                onChanged: _onAutoChanged,
               ),
-              const SizedBox(height: 24),
-              Text(l10n.madhabLabel,
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<Madhab>(
-                initialValue: _madhab,
-                decoration: habitTextFieldDecoration(context),
-                items: [
-                  DropdownMenuItem(
-                      value: Madhab.shafi, child: Text(l10n.shafiLabel)),
-                  DropdownMenuItem(
-                      value: Madhab.hanafi, child: Text(l10n.hanafiLabel)),
-                ],
-                onChanged: (value) {
-                  if (value != null) setState(() => _madhab = value);
-                },
-              ),
+              if (_auto)
+                Text(
+                  _profile != null
+                      ? localTimetableNames[_profile] ?? ''
+                      : '${_methodName(l10n, _method)} · '
+                          '${_madhab == Madhab.hanafi ? l10n.hanafiLabel : l10n.shafiLabel}',
+                  style: TextStyle(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.w600),
+                )
+              else ...[
+                const SizedBox(height: 8),
+                Text(l10n.calculationMethodLabel,
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<CalculationMethod>(
+                  initialValue: _method,
+                  isExpanded: true,
+                  decoration: habitTextFieldDecoration(context),
+                  // "Other" without stored angles would calculate at 0°.
+                  items: CalculationMethod.values
+                      .where((m) =>
+                          m != CalculationMethod.other || _fajrAngle != null)
+                      .map((m) => DropdownMenuItem(
+                          value: m, child: Text(_methodName(l10n, m))))
+                      .toList(),
+                  onChanged: (value) {
+                    if (value != null) setState(() => _method = value);
+                  },
+                ),
+                const SizedBox(height: 24),
+                Text(l10n.madhabLabel,
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<Madhab>(
+                  initialValue: _madhab,
+                  decoration: habitTextFieldDecoration(context),
+                  items: [
+                    DropdownMenuItem(
+                        value: Madhab.shafi, child: Text(l10n.shafiLabel)),
+                    DropdownMenuItem(
+                        value: Madhab.hanafi, child: Text(l10n.hanafiLabel)),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) setState(() => _madhab = value);
+                  },
+                ),
+              ],
               const SizedBox(height: 24),
               Text(l10n.manualCorrectionLabel,
                   style: const TextStyle(fontWeight: FontWeight.bold)),

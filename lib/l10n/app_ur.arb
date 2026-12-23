@@ -341,5 +341,7 @@
   "reorderHabitsHint": "ترتیب تبدیل کرنے کے لیے عادت کو ہینڈل سے گھسیٹیں یا تیر کے نشانات استعمال کریں۔",
   "reorderDoneAction": "ہو گیا",
   "moveHabitUp": "اوپر منتقل کریں",
-  "moveHabitDown": "نیچے منتقل کریں"
+  "moveHabitDown": "نیچے منتقل کریں",
+  "autoPrayerSettingsLabel": "خودکار ترتیبات",
+  "autoPrayerSettingsHint": "آپ کے شہر کے ملک کے مطابق منتخب ہوتی ہیں۔ خود طے کرنے کے لیے بند کریں۔"
 }

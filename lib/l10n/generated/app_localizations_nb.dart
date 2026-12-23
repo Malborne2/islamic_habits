@@ -848,4 +848,11 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get moveHabitDown => 'Flytt ned';
+
+  @override
+  String get autoPrayerSettingsLabel => 'Automatiske innstillinger';
+
+  @override
+  String get autoPrayerSettingsHint =>
+      'Velges etter landet byen ligger i. Slå av for å stille inn selv.';
 }

@@ -847,4 +847,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get moveHabitDown => 'Flytta ner';
+
+  @override
+  String get autoPrayerSettingsLabel => 'Automatiska inställningar';
+
+  @override
+  String get autoPrayerSettingsHint =>
+      'Väljs efter landet din stad ligger i. Stäng av för att ställa in själv.';
 }

@@ -847,4 +847,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moveHabitDown => 'Move down';
+
+  @override
+  String get autoPrayerSettingsLabel => 'Automatic settings';
+
+  @override
+  String get autoPrayerSettingsHint =>
+      'Chosen for your city\'s country. Turn off to set them yourself.';
 }

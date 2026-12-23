@@ -341,5 +341,7 @@
   "reorderHabitsHint": "Dra en vana i handtaget eller använd pilarna för att ändra ordningen.",
   "reorderDoneAction": "Klar",
   "moveHabitUp": "Flytta upp",
-  "moveHabitDown": "Flytta ner"
+  "moveHabitDown": "Flytta ner",
+  "autoPrayerSettingsLabel": "Automatiska inställningar",
+  "autoPrayerSettingsHint": "Väljs efter landet din stad ligger i. Stäng av för att ställa in själv."
 }

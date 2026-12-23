@@ -845,4 +845,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get moveHabitDown => 'نیچے منتقل کریں';
+
+  @override
+  String get autoPrayerSettingsLabel => 'خودکار ترتیبات';
+
+  @override
+  String get autoPrayerSettingsHint =>
+      'آپ کے شہر کے ملک کے مطابق منتخب ہوتی ہیں۔ خود طے کرنے کے لیے بند کریں۔';
 }

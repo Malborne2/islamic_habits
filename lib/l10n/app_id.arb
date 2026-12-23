@@ -341,5 +341,7 @@
   "reorderHabitsHint": "Seret kebiasaan dari gagangnya atau gunakan panah untuk mengubah urutannya.",
   "reorderDoneAction": "Selesai",
   "moveHabitUp": "Pindah ke atas",
-  "moveHabitDown": "Pindah ke bawah"
+  "moveHabitDown": "Pindah ke bawah",
+  "autoPrayerSettingsLabel": "Pengaturan otomatis",
+  "autoPrayerSettingsHint": "Dipilih sesuai negara kota Anda. Matikan untuk mengatur sendiri."
 }
