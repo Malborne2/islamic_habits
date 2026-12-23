@@ -9,7 +9,10 @@
     "editHabitTitle":  "تعديل العادة",
     "editHabitAction":  "تعديل العادة",
     "settingsTitle":  "الإعدادات",
-    "settingsDarkMode":  "الوضع الداكن",
+  "settingsTheme": "المظهر",
+  "themeSystem": "حسب النظام",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
     "settingsStartOfWeek":  "بداية الأسبوع",
     "settingsWidgetTransparency":  "شفافية الودجة على الشاشة الرئيسية",
     "settingsPrayerTimeSettings":  "إعدادات مواقيت الصلاة",
@@ -343,5 +346,9 @@
   "moveHabitUp": "تحريك لأعلى",
   "moveHabitDown": "تحريك لأسفل",
   "autoPrayerSettingsLabel": "إعدادات تلقائية",
-  "autoPrayerSettingsHint": "تُختار حسب بلد مدينتك. أوقفها لضبطها بنفسك."
+  "autoPrayerSettingsHint": "تُختار حسب بلد مدينتك. أوقفها لضبطها بنفسك.",
+  "iqamaLabel": "الإقامة",
+  "iqamaInLabel": "الإقامة بعد",
+  "nextPrayerLabel": "الصلاة القادمة",
+  "iqamaMinutesTitle": "الدقائق بين الأذان والإقامة"
 }

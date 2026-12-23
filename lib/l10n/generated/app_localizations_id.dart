@@ -36,7 +36,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsTitle => 'Pengaturan';
 
   @override
-  String get settingsDarkMode => 'Mode gelap';
+  String get settingsTheme => 'Tema';
+
+  @override
+  String get themeSystem => 'Sistem';
+
+  @override
+  String get themeLight => 'Terang';
+
+  @override
+  String get themeDark => 'Gelap';
 
   @override
   String get settingsStartOfWeek => 'Awal minggu';
@@ -852,4 +861,16 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get autoPrayerSettingsHint =>
       'Dipilih sesuai negara kota Anda. Matikan untuk mengatur sendiri.';
+
+  @override
+  String get iqamaLabel => 'Iqamah';
+
+  @override
+  String get iqamaInLabel => 'Iqamah dalam';
+
+  @override
+  String get nextPrayerLabel => 'Salat berikutnya';
+
+  @override
+  String get iqamaMinutesTitle => 'Menit dari azan ke iqamah';
 }

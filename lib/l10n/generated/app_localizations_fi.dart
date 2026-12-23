@@ -36,7 +36,16 @@ class AppLocalizationsFi extends AppLocalizations {
   String get settingsTitle => 'Asetukset';
 
   @override
-  String get settingsDarkMode => 'Tumma tila';
+  String get settingsTheme => 'Teema';
+
+  @override
+  String get themeSystem => 'Järjestelmä';
+
+  @override
+  String get themeLight => 'Vaalea';
+
+  @override
+  String get themeDark => 'Tumma';
 
   @override
   String get settingsStartOfWeek => 'Viikon alkupäivä';
@@ -856,4 +865,16 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get autoPrayerSettingsHint =>
       'Valitaan kaupunkisi maan mukaan. Poista käytöstä, jos haluat säätää itse.';
+
+  @override
+  String get iqamaLabel => 'Iqama';
+
+  @override
+  String get iqamaInLabel => 'Iqamaan';
+
+  @override
+  String get nextPrayerLabel => 'Seuraava rukous';
+
+  @override
+  String get iqamaMinutesTitle => 'Minuutit adhanista iqamaan';
 }

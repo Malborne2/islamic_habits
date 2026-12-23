@@ -9,7 +9,10 @@
     "editHabitTitle":  "ویرایش عادت",
     "editHabitAction":  "ویرایش عادت",
     "settingsTitle":  "تنظیمات",
-    "settingsDarkMode":  "حالت تاریک",
+  "settingsTheme": "پوسته",
+  "themeSystem": "سیستم",
+  "themeLight": "روشن",
+  "themeDark": "تاریک",
     "settingsStartOfWeek":  "آغاز هفته",
     "settingsWidgetTransparency":  "شفافیت ابزارک صفحه اصلی",
     "settingsPrayerTimeSettings":  "تنظیمات اوقات نماز",
@@ -343,5 +346,9 @@
   "moveHabitUp": "انتقال به بالا",
   "moveHabitDown": "انتقال به پایین",
   "autoPrayerSettingsLabel": "تنظیمات خودکار",
-  "autoPrayerSettingsHint": "بر اساس کشور شهر شما انتخاب می‌شود. برای تنظیم دستی خاموش کنید."
+  "autoPrayerSettingsHint": "بر اساس کشور شهر شما انتخاب می‌شود. برای تنظیم دستی خاموش کنید.",
+  "iqamaLabel": "اقامه",
+  "iqamaInLabel": "اقامه تا",
+  "nextPrayerLabel": "نماز بعدی",
+  "iqamaMinutesTitle": "دقیقه از اذان تا اقامه"
 }

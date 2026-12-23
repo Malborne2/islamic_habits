@@ -9,7 +9,10 @@
     "editHabitTitle":  "عادت میں ترمیم کریں",
     "editHabitAction":  "عادت میں ترمیم کریں",
     "settingsTitle":  "ترتیبات",
-    "settingsDarkMode":  "ڈارک موڈ",
+  "settingsTheme": "تھیم",
+  "themeSystem": "سسٹم",
+  "themeLight": "لائٹ",
+  "themeDark": "ڈارک",
     "settingsStartOfWeek":  "ہفتے کا آغاز",
     "settingsWidgetTransparency":  "ہوم اسکرین ویجٹ کی شفافیت",
     "settingsPrayerTimeSettings":  "اوقاتِ نماز کی ترتیبات",
@@ -343,5 +346,9 @@
   "moveHabitUp": "اوپر منتقل کریں",
   "moveHabitDown": "نیچے منتقل کریں",
   "autoPrayerSettingsLabel": "خودکار ترتیبات",
-  "autoPrayerSettingsHint": "آپ کے شہر کے ملک کے مطابق منتخب ہوتی ہیں۔ خود طے کرنے کے لیے بند کریں۔"
+  "autoPrayerSettingsHint": "آپ کے شہر کے ملک کے مطابق منتخب ہوتی ہیں۔ خود طے کرنے کے لیے بند کریں۔",
+  "iqamaLabel": "اقامت",
+  "iqamaInLabel": "اقامت میں",
+  "nextPrayerLabel": "اگلی نماز",
+  "iqamaMinutesTitle": "اذان سے اقامت تک کے منٹ"
 }

@@ -218,6 +218,13 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
     }
   }
 
+  String _shownCityLabel(BuildContext context) {
+    final lat = double.tryParse(_latController.text);
+    final lon = double.tryParse(_lonController.text);
+    final city = lat == null || lon == null ? null : cityAt(lat, lon);
+    return city == null ? _cityLabel : localizedCityLabel(context, city);
+  }
+
   Future<void> _openCityPicker() async {
     final result = await Navigator.push<Object>(
       context,
@@ -463,7 +470,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                             color: Theme.of(context).colorScheme.primary),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(_cityLabel,
+                          child: Text(_shownCityLabel(context),
                               style: const TextStyle(fontSize: 16)),
                         ),
                         const Icon(Icons.chevron_right),

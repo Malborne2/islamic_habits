@@ -9,7 +9,10 @@
   "editHabitTitle": "Edit habit",
   "editHabitAction": "Edit habit",
   "settingsTitle": "Settings",
-  "settingsDarkMode": "Dark mode",
+  "settingsTheme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
   "settingsStartOfWeek": "Start of week",
   "settingsWidgetTransparency": "Home screen widget transparency",
   "settingsPrayerTimeSettings": "Prayer time settings",
@@ -340,5 +343,9 @@
   "moveHabitUp": "Move up",
   "moveHabitDown": "Move down",
   "autoPrayerSettingsLabel": "Automatic settings",
-  "autoPrayerSettingsHint": "Chosen for your city's country. Turn off to set them yourself."
+  "autoPrayerSettingsHint": "Chosen for your city's country. Turn off to set them yourself.",
+  "iqamaLabel": "Iqama",
+  "iqamaInLabel": "Iqama in",
+  "nextPrayerLabel": "Next prayer",
+  "iqamaMinutesTitle": "Minutes from adhan to iqama"
 }

@@ -4,6 +4,7 @@ import 'package:islamic_habits/utility/bloc/bloc.dart';
 import 'package:islamic_habits/utility/language_settings.dart';
 import 'package:islamic_habits/utility/numeral_settings.dart';
 import 'package:islamic_habits/utility/route_observer.dart';
+import 'package:islamic_habits/utility/Themes/app_themes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -35,7 +36,9 @@ class IslamicHabits extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           navigatorObservers: [appRouteObserver, appPageObserver],
           home: LoadingScreen(),
-          theme: state.themeData,
+          theme: appThemeData['PurpleLight'],
+          darkTheme: appThemeData['PurpleDark'],
+          themeMode: state.mode,
           locale: locale,
           supportedLocales: kSupportedLocales,
           localizationsDelegates: const [

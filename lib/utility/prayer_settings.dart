@@ -75,6 +75,10 @@ class PrayerSettings {
   static bool remindersEnabled = false;
   static List<PrayerNotifyMode> prayerModes =
       List.filled(5, PrayerNotifyMode.notify);
+  // Minutes from each adhan to its iqama, Fajr to Isha. Typical values;
+  // mosques differ, so the prayer times screen lets the user change them.
+  static const kDefaultIqamaMinutes = [25, 20, 20, 10, 20];
+  static List<int> iqamaMinutes = List.of(kDefaultIqamaMinutes);
   static String adhanVoiceId = kAdhanVoices.first.id;
   static AdhanVoiceOption get adhanVoice => kAdhanVoices.firstWhere(
       (v) => v.id == adhanVoiceId,
@@ -96,6 +100,7 @@ class PrayerSettings {
   static const _kRemindersEnabled = 'PrayerRemindersEnabled';
   static const _kPrayerModes = 'PrayerNotifyModes';
   static const _kAdhanVoice = 'AdhanVoice';
+  static const _kIqama = 'PrayerIqamaOffsets';
   static const _kAdhanTakbeerOnly = 'AdhanTakbeerOnly';
   static const _kAuto = 'PrayerAutoSettings';
   static const _kProfile = 'PrayerProfile';
@@ -151,6 +156,14 @@ class PrayerSettings {
           .toList();
     }
 
+    final iqama = prefs.getStringList(_kIqama);
+    if (iqama != null && iqama.length == 5) {
+      iqamaMinutes = [
+        for (var i = 0; i < 5; i++)
+          int.tryParse(iqama[i]) ?? kDefaultIqamaMinutes[i]
+      ];
+    }
+
     adhanVoiceId = prefs.getString(_kAdhanVoice) ?? adhanVoiceId;
     adhanTakbeerOnly =
         prefs.getBool(_kAdhanTakbeerOnly) ?? adhanTakbeerOnly;
@@ -161,6 +174,13 @@ class PrayerSettings {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_kPrayerModes,
         prayerModes.map((m) => m.index.toString()).toList());
+  }
+
+  static Future<void> setIqamaMinutes(int prayerIndex, int minutes) async {
+    iqamaMinutes[prayerIndex] = minutes;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+        _kIqama, iqamaMinutes.map((m) => '$m').toList());
   }
 
   static Future<void> setAdhanVoice(AdhanVoiceOption voice) async {

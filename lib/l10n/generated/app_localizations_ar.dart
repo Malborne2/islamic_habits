@@ -36,7 +36,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsTitle => 'الإعدادات';
 
   @override
-  String get settingsDarkMode => 'الوضع الداكن';
+  String get settingsTheme => 'المظهر';
+
+  @override
+  String get themeSystem => 'حسب النظام';
+
+  @override
+  String get themeLight => 'فاتح';
+
+  @override
+  String get themeDark => 'داكن';
 
   @override
   String get settingsStartOfWeek => 'بداية الأسبوع';
@@ -856,4 +865,16 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get autoPrayerSettingsHint =>
       'تُختار حسب بلد مدينتك. أوقفها لضبطها بنفسك.';
+
+  @override
+  String get iqamaLabel => 'الإقامة';
+
+  @override
+  String get iqamaInLabel => 'الإقامة بعد';
+
+  @override
+  String get nextPrayerLabel => 'الصلاة القادمة';
+
+  @override
+  String get iqamaMinutesTitle => 'الدقائق بين الأذان والإقامة';
 }

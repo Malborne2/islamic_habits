@@ -9,7 +9,10 @@
     "editHabitTitle":  "習慣を編集",
     "editHabitAction":  "習慣を編集",
     "settingsTitle":  "設定",
-    "settingsDarkMode":  "ダークモード",
+  "settingsTheme": "テーマ",
+  "themeSystem": "システム",
+  "themeLight": "ライト",
+  "themeDark": "ダーク",
     "settingsStartOfWeek":  "週の開始日",
     "settingsWidgetTransparency":  "ホーム画面ウィジェットの透明度",
     "settingsPrayerTimeSettings":  "礼拝時間の設定",
@@ -343,5 +346,9 @@
   "moveHabitUp": "上へ移動",
   "moveHabitDown": "下へ移動",
   "autoPrayerSettingsLabel": "自動設定",
-  "autoPrayerSettingsHint": "都市の国に合わせて選ばれます。自分で設定するにはオフにしてください。"
+  "autoPrayerSettingsHint": "都市の国に合わせて選ばれます。自分で設定するにはオフにしてください。",
+  "iqamaLabel": "イカーマ",
+  "iqamaInLabel": "イカーマまで",
+  "nextPrayerLabel": "次の礼拝",
+  "iqamaMinutesTitle": "アザーンからイカーマまでの分数"
 }

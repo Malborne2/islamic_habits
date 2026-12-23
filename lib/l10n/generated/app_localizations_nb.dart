@@ -36,7 +36,16 @@ class AppLocalizationsNb extends AppLocalizations {
   String get settingsTitle => 'Innstillinger';
 
   @override
-  String get settingsDarkMode => 'Mørk modus';
+  String get settingsTheme => 'Tema';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Lyst';
+
+  @override
+  String get themeDark => 'Mørkt';
 
   @override
   String get settingsStartOfWeek => 'Ukens start';
@@ -855,4 +864,16 @@ class AppLocalizationsNb extends AppLocalizations {
   @override
   String get autoPrayerSettingsHint =>
       'Velges etter landet byen ligger i. Slå av for å stille inn selv.';
+
+  @override
+  String get iqamaLabel => 'Iqama';
+
+  @override
+  String get iqamaInLabel => 'Iqama om';
+
+  @override
+  String get nextPrayerLabel => 'Neste bønn';
+
+  @override
+  String get iqamaMinutesTitle => 'Minutter fra adhan til iqama';
 }

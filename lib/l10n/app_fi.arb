@@ -9,7 +9,10 @@
     "editHabitTitle":  "Muokkaa tapaa",
     "editHabitAction":  "Muokkaa tapaa",
     "settingsTitle":  "Asetukset",
-    "settingsDarkMode":  "Tumma tila",
+  "settingsTheme": "Teema",
+  "themeSystem": "Järjestelmä",
+  "themeLight": "Vaalea",
+  "themeDark": "Tumma",
     "settingsStartOfWeek":  "Viikon alkupäivä",
     "settingsWidgetTransparency":  "Aloitusnäytön widgetin läpinäkyvyys",
     "settingsPrayerTimeSettings":  "Rukousaika-asetukset",
@@ -343,5 +346,9 @@
   "moveHabitUp": "Siirrä ylös",
   "moveHabitDown": "Siirrä alas",
   "autoPrayerSettingsLabel": "Automaattiset asetukset",
-  "autoPrayerSettingsHint": "Valitaan kaupunkisi maan mukaan. Poista käytöstä, jos haluat säätää itse."
+  "autoPrayerSettingsHint": "Valitaan kaupunkisi maan mukaan. Poista käytöstä, jos haluat säätää itse.",
+  "iqamaLabel": "Iqama",
+  "iqamaInLabel": "Iqamaan",
+  "nextPrayerLabel": "Seuraava rukous",
+  "iqamaMinutesTitle": "Minuutit adhanista iqamaan"
 }

@@ -2,10 +2,10 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
 class ThemeState extends Equatable {
-  final ThemeData themeData;
+  final ThemeMode mode;
 
-  const ThemeState({required this.themeData});
+  const ThemeState({required this.mode});
 
   @override
-  List<Object?> get props => [themeData];
+  List<Object?> get props => [mode];
 }

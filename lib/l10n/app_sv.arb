@@ -9,7 +9,10 @@
     "editHabitTitle":  "Redigera vana",
     "editHabitAction":  "Redigera vana",
     "settingsTitle":  "Inställningar",
-    "settingsDarkMode":  "Mörkt läge",
+  "settingsTheme": "Tema",
+  "themeSystem": "System",
+  "themeLight": "Ljust",
+  "themeDark": "Mörkt",
     "settingsStartOfWeek":  "Veckans start",
     "settingsWidgetTransparency":  "Transparens för hemskärmswidget",
     "settingsPrayerTimeSettings":  "Inställningar för bönetider",
@@ -343,5 +346,9 @@
   "moveHabitUp": "Flytta upp",
   "moveHabitDown": "Flytta ner",
   "autoPrayerSettingsLabel": "Automatiska inställningar",
-  "autoPrayerSettingsHint": "Väljs efter landet din stad ligger i. Stäng av för att ställa in själv."
+  "autoPrayerSettingsHint": "Väljs efter landet din stad ligger i. Stäng av för att ställa in själv.",
+  "iqamaLabel": "Iqama",
+  "iqamaInLabel": "Iqama om",
+  "nextPrayerLabel": "Nästa bön",
+  "iqamaMinutesTitle": "Minuter från adhan till iqama"
 }

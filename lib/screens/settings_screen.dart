@@ -53,8 +53,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final isDark = context.watch<ThemeBloc>().state.themeData.brightness ==
-        Brightness.dark;
+    final themeMode = context.watch<ThemeBloc>().state.mode;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -62,13 +61,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
         maxWidth: 720,
         child: ListView(
           children: <Widget>[
-            SwitchListTile(
-              title: Text(l10n.settingsDarkMode),
-              value: isDark,
-              onChanged: (value) {
-                context.read<ThemeBloc>().add(
-                    ThemeChanged(theme: value ? 'PurpleDark' : 'PurpleLight'));
-              },
+            ListTile(
+              title: Text(l10n.settingsTheme),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: SegmentedButton<ThemeMode>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(
+                        value: ThemeMode.system, label: Text(l10n.themeSystem)),
+                    ButtonSegment(
+                        value: ThemeMode.light, label: Text(l10n.themeLight)),
+                    ButtonSegment(
+                        value: ThemeMode.dark, label: Text(l10n.themeDark)),
+                  ],
+                  selected: {themeMode},
+                  onSelectionChanged: (modes) => context
+                      .read<ThemeBloc>()
+                      .add(ThemeChanged(mode: modes.first)),
+                ),
+              ),
             ),
             ListTile(
               title: Text(l10n.settingsStartOfWeek),

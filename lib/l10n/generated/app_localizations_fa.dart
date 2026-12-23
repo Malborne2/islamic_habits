@@ -36,7 +36,16 @@ class AppLocalizationsFa extends AppLocalizations {
   String get settingsTitle => 'تنظیمات';
 
   @override
-  String get settingsDarkMode => 'حالت تاریک';
+  String get settingsTheme => 'پوسته';
+
+  @override
+  String get themeSystem => 'سیستم';
+
+  @override
+  String get themeLight => 'روشن';
+
+  @override
+  String get themeDark => 'تاریک';
 
   @override
   String get settingsStartOfWeek => 'آغاز هفته';
@@ -852,4 +861,16 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get autoPrayerSettingsHint =>
       'بر اساس کشور شهر شما انتخاب می‌شود. برای تنظیم دستی خاموش کنید.';
+
+  @override
+  String get iqamaLabel => 'اقامه';
+
+  @override
+  String get iqamaInLabel => 'اقامه تا';
+
+  @override
+  String get nextPrayerLabel => 'نماز بعدی';
+
+  @override
+  String get iqamaMinutesTitle => 'دقیقه از اذان تا اقامه';
 }

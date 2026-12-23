@@ -9,7 +9,10 @@
     "editHabitTitle":  "Edit kebiasaan",
     "editHabitAction":  "Edit kebiasaan",
     "settingsTitle":  "Pengaturan",
-    "settingsDarkMode":  "Mode gelap",
+  "settingsTheme": "Tema",
+  "themeSystem": "Sistem",
+  "themeLight": "Terang",
+  "themeDark": "Gelap",
     "settingsStartOfWeek":  "Awal minggu",
     "settingsWidgetTransparency":  "Transparansi widget layar utama",
     "settingsPrayerTimeSettings":  "Pengaturan waktu salat",
@@ -343,5 +346,9 @@
   "moveHabitUp": "Pindah ke atas",
   "moveHabitDown": "Pindah ke bawah",
   "autoPrayerSettingsLabel": "Pengaturan otomatis",
-  "autoPrayerSettingsHint": "Dipilih sesuai negara kota Anda. Matikan untuk mengatur sendiri."
+  "autoPrayerSettingsHint": "Dipilih sesuai negara kota Anda. Matikan untuk mengatur sendiri.",
+  "iqamaLabel": "Iqamah",
+  "iqamaInLabel": "Iqamah dalam",
+  "nextPrayerLabel": "Salat berikutnya",
+  "iqamaMinutesTitle": "Menit dari azan ke iqamah"
 }

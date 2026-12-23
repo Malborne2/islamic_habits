@@ -36,7 +36,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsTitle => '設定';
 
   @override
-  String get settingsDarkMode => 'ダークモード';
+  String get settingsTheme => 'テーマ';
+
+  @override
+  String get themeSystem => 'システム';
+
+  @override
+  String get themeLight => 'ライト';
+
+  @override
+  String get themeDark => 'ダーク';
 
   @override
   String get settingsStartOfWeek => '週の開始日';
@@ -827,4 +836,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get autoPrayerSettingsHint => '都市の国に合わせて選ばれます。自分で設定するにはオフにしてください。';
+
+  @override
+  String get iqamaLabel => 'イカーマ';
+
+  @override
+  String get iqamaInLabel => 'イカーマまで';
+
+  @override
+  String get nextPrayerLabel => '次の礼拝';
+
+  @override
+  String get iqamaMinutesTitle => 'アザーンからイカーマまでの分数';
 }

@@ -166,11 +166,29 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settingsTitle;
 
-  /// No description provided for @settingsDarkMode.
+  /// No description provided for @settingsTheme.
   ///
   /// In en, this message translates to:
-  /// **'Dark mode'**
-  String get settingsDarkMode;
+  /// **'Theme'**
+  String get settingsTheme;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
 
   /// No description provided for @settingsStartOfWeek.
   ///
@@ -1659,6 +1677,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chosen for your city\'s country. Turn off to set them yourself.'**
   String get autoPrayerSettingsHint;
+
+  /// No description provided for @iqamaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Iqama'**
+  String get iqamaLabel;
+
+  /// No description provided for @iqamaInLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Iqama in'**
+  String get iqamaInLabel;
+
+  /// No description provided for @nextPrayerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Next prayer'**
+  String get nextPrayerLabel;
+
+  /// No description provided for @iqamaMinutesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes from adhan to iqama'**
+  String get iqamaMinutesTitle;
 }
 
 class _AppLocalizationsDelegate

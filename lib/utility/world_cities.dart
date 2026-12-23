@@ -45,6 +45,19 @@ String localizedCityLabel(BuildContext context, WorldCity city) {
       '${localizedCountryName(context, city.country)}';
 }
 
+/// The bundled city at these coordinates, or null for a point picked on the
+/// map. A saved city is stored as text in whatever language was active then, so
+/// screens look it up again to name it in the current one.
+WorldCity? cityAt(double latitude, double longitude) {
+  for (final city in kWorldCities) {
+    if ((city.latitude - latitude).abs() < 0.0001 &&
+        (city.longitude - longitude).abs() < 0.0001) {
+      return city;
+    }
+  }
+  return null;
+}
+
 const List<WorldCity> kWorldCities = [
   // AE
   WorldCity('Dubai', 'United Arab Emirates', 'AE', 25.2048, 55.2708),
