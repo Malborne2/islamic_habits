@@ -36,6 +36,51 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsTitle => 'الإعدادات';
 
   @override
+  String get navAzkar => 'الأذكار';
+
+  @override
+  String get azkarReset => 'البدء من جديد';
+
+  @override
+  String get azkarMorning => 'أذكار الصباح';
+
+  @override
+  String get azkarEvening => 'أذكار المساء';
+
+  @override
+  String get azkarAfterPrayer => 'أذكار بعد الصلاة';
+
+  @override
+  String get azkarSleep => 'أذكار النوم';
+
+  @override
+  String get azkarWake => 'أذكار الاستيقاظ';
+
+  @override
+  String get azkarOfferTitle => 'عادات الأذكار';
+
+  @override
+  String get azkarOfferBody =>
+      'هل تريد إضافة أذكار الصباح والمساء إلى عاداتك اليومية؟ تُسجَّل تلقائياً عند إتمامها في كتاب الأذكار، مع تذكير بعد الفجر والعصر.';
+
+  @override
+  String get azkarOfferAdd => 'إضافة';
+
+  @override
+  String get azkarOfferLater => 'ليس الآن';
+
+  @override
+  String get azkarAddHabit => 'إضافة كعادة يومية';
+
+  @override
+  String get azkarHabitAdded => 'أضيفت إلى عاداتك';
+
+  @override
+  String reminderAfterPrayer(String prayer) {
+    return 'بعد $prayer';
+  }
+
+  @override
   String get settingsTheme => 'المظهر';
 
   @override

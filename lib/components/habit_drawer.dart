@@ -1,3 +1,4 @@
+import 'package:islamic_habits/screens/azkar_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:islamic_habits/l10n/generated/app_localizations.dart';
@@ -297,6 +298,12 @@ class HabitDrawer extends StatelessWidget {
         title: Text(l10n.navTasbeeh),
         onTap: () => _navigateTo(context, '/TasbeehScreen',
             (context) => TasbeehScreen(habits: habits)),
+      ),
+      ListTile(
+        leading: const Icon(FlutterIslamicIcons.solidQuran2),
+        title: Text(l10n.navAzkar),
+        onTap: () => _navigateTo(context, '/AzkarScreen',
+            (context) => AzkarScreen(habits: habits)),
       ),
       ListTile(
         leading: const Icon(Icons.list_alt_rounded),

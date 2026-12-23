@@ -50,5 +50,6 @@ flutter:
   generate: true
   assets:
     - assets/adhan/
+    - assets/azkar/
     - assets/branding/
     - assets/onboarding/

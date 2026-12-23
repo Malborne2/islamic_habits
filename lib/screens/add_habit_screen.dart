@@ -5,6 +5,7 @@ import 'package:islamic_habits/l10n/generated/app_localizations.dart';
 import 'package:islamic_habits/utility/constants.dart';
 import 'package:islamic_habits/utility/data_access_object.dart';
 import 'package:islamic_habits/utility/habit.dart';
+import 'package:islamic_habits/utility/habit_name_localizer.dart';
 import 'package:islamic_habits/utility/habit_icons.dart';
 import 'package:islamic_habits/utility/notification_service.dart';
 import 'package:islamic_habits/utility/responsive.dart';
@@ -82,6 +83,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
   // screen opened by the habit detail page's edit button. Turning the switch
   // off keeps the chosen time so it can be re-enabled without re-picking it.
   late bool _reminderEnabled = widget.editingHabit?.reminderEnabled ?? false;
+  late int? _afterPrayer = widget.editingHabit?.reminderAfterPrayer;
   late TimeOfDay _reminderTime =
       widget.editingHabit?.reminderTime ?? const TimeOfDay(hour: 21, minute: 0);
 
@@ -203,7 +205,11 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
       helpText: AppLocalizations.of(context).reminderTimeLabel,
     );
     if (picked != null) {
-      setState(() => _reminderTime = picked);
+      setState(() {
+        _reminderTime = picked;
+        // A time chosen by hand replaces "after the prayer".
+        _afterPrayer = null;
+      });
     }
   }
 
@@ -250,6 +256,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
         ..habitPeriod = habitPeriod
         ..numberUnit = unit
         ..reminderEnabled = _reminderEnabled
+        ..reminderAfterPrayer = _afterPrayer
         ..reminderMinutes = _reminderTime.hour * 60 + _reminderTime.minute;
       await HabitDao().updateHabit(habit);
     } else {
@@ -542,7 +549,9 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(Icons.schedule, color: brandAccent(context)),
                   title: Text(l10n.reminderTimeLabel),
-                  subtitle: Text(_formatTimeOfDay(context, _reminderTime)),
+                  subtitle: Text(_afterPrayer == null
+                      ? _formatTimeOfDay(context, _reminderTime)
+                      : afterPrayerLabel(context, _afterPrayer!)),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: _pickReminderTime,
                 ),

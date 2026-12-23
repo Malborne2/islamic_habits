@@ -36,6 +36,51 @@ class AppLocalizationsUr extends AppLocalizations {
   String get settingsTitle => 'ترتیبات';
 
   @override
+  String get navAzkar => 'اذکار';
+
+  @override
+  String get azkarReset => 'دوبارہ شروع کریں';
+
+  @override
+  String get azkarMorning => 'صبح کے اذکار';
+
+  @override
+  String get azkarEvening => 'شام کے اذکار';
+
+  @override
+  String get azkarAfterPrayer => 'نماز کے بعد';
+
+  @override
+  String get azkarSleep => 'سونے کے اذکار';
+
+  @override
+  String get azkarWake => 'جاگنے کے اذکار';
+
+  @override
+  String get azkarOfferTitle => 'اذکار کی عادتیں';
+
+  @override
+  String get azkarOfferBody =>
+      'صبح اور شام کے اذکار کو روزانہ کی عادتوں میں شامل کریں؟ اذکار مکمل کرنے پر خود نشان لگ جائے گا، اور فجر اور عصر کے بعد یاد دہانی ہوگی۔';
+
+  @override
+  String get azkarOfferAdd => 'شامل کریں';
+
+  @override
+  String get azkarOfferLater => 'ابھی نہیں';
+
+  @override
+  String get azkarAddHabit => 'روزانہ کی عادت بنائیں';
+
+  @override
+  String get azkarHabitAdded => 'عادتوں میں شامل ہو گیا';
+
+  @override
+  String reminderAfterPrayer(String prayer) {
+    return '$prayer کے بعد';
+  }
+
+  @override
   String get settingsTheme => 'تھیم';
 
   @override

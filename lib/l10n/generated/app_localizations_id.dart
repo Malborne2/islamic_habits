@@ -36,6 +36,51 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsTitle => 'Pengaturan';
 
   @override
+  String get navAzkar => 'Dzikir';
+
+  @override
+  String get azkarReset => 'Mulai lagi';
+
+  @override
+  String get azkarMorning => 'Dzikir pagi';
+
+  @override
+  String get azkarEvening => 'Dzikir petang';
+
+  @override
+  String get azkarAfterPrayer => 'Setelah salat';
+
+  @override
+  String get azkarSleep => 'Sebelum tidur';
+
+  @override
+  String get azkarWake => 'Bangun tidur';
+
+  @override
+  String get azkarOfferTitle => 'Kebiasaan dzikir';
+
+  @override
+  String get azkarOfferBody =>
+      'Tambahkan dzikir pagi dan petang ke kebiasaan harian? Otomatis tercentang saat selesai dibaca, dengan pengingat setelah Subuh dan Asar.';
+
+  @override
+  String get azkarOfferAdd => 'Tambahkan';
+
+  @override
+  String get azkarOfferLater => 'Nanti saja';
+
+  @override
+  String get azkarAddHabit => 'Jadikan kebiasaan harian';
+
+  @override
+  String get azkarHabitAdded => 'Ditambahkan ke kebiasaan';
+
+  @override
+  String reminderAfterPrayer(String prayer) {
+    return 'Setelah $prayer';
+  }
+
+  @override
   String get settingsTheme => 'Tema';
 
   @override

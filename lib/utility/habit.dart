@@ -37,6 +37,14 @@ class Habit {
   bool reminderEnabled;
   int? reminderMinutes;
 
+  // The azkar chapter this habit is ticked by, if any. Kept apart from the
+  // name so renaming the habit does not break the link.
+  String? azkarSet;
+
+  // When set, the reminder follows this prayer (0 = Fajr) from day to day
+  // instead of ringing at reminderMinutes.
+  int? reminderAfterPrayer;
+
   // Manual display order, set by "Reorder habits" on the All habits screen.
   // Null means "never reordered", in which case the habit keeps its original
   // creation (database key) order and sorts after explicitly ordered habits.
@@ -58,6 +66,8 @@ class Habit {
     this.reminderEnabled = false,
     this.reminderMinutes,
     this.sortOrder,
+    this.azkarSet,
+    this.reminderAfterPrayer,
     DateTime? createdTime,
     Map<String, Map<String, double>>? habitData,
   })  : createdTime = createdTime ?? DateTime.now(),
@@ -102,6 +112,8 @@ class Habit {
       'reminderEnabled': reminderEnabled,
       'reminderMinutes': reminderMinutes,
       'sortOrder': sortOrder,
+      'azkarSet': azkarSet,
+      'reminderAfterPrayer': reminderAfterPrayer,
     };
   }
 
@@ -146,6 +158,8 @@ class Habit {
           map['reminderMinutes'] != null,
       reminderMinutes: map['reminderMinutes'] as int?,
       sortOrder: map['sortOrder'] as int?,
+      azkarSet: map['azkarSet'] as String?,
+      reminderAfterPrayer: map['reminderAfterPrayer'] as int?,
     );
   }
 

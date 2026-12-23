@@ -24,9 +24,27 @@ String localizedHabitNameFromL10n(AppLocalizations l10n, String name) {
       return l10n.habitIshaPrayer;
     case 'Reciting the Quran':
       return l10n.habitRecitingQuran;
+    case 'Morning Azkar':
+      return l10n.azkarMorning;
+    case 'Evening Azkar':
+      return l10n.azkarEvening;
+    case 'Sleep Azkar':
+      return l10n.azkarSleep;
     default:
       return name;
   }
+}
+
+/// "After Fajr", for a reminder that follows prayer [index] (0 = Fajr).
+String afterPrayerLabel(BuildContext context, int index) {
+  final l10n = AppLocalizations.of(context);
+  return l10n.reminderAfterPrayer([
+    l10n.prayerFajr,
+    l10n.prayerDhuhr,
+    l10n.prayerAsr,
+    l10n.prayerMaghrib,
+    l10n.prayerIsha,
+  ][index]);
 }
 
 // Same idea as localizedHabitName, for a NUMBER habit's unit: translates

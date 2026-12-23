@@ -166,6 +166,90 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settingsTitle;
 
+  /// No description provided for @navAzkar.
+  ///
+  /// In en, this message translates to:
+  /// **'Azkar'**
+  String get navAzkar;
+
+  /// No description provided for @azkarReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get azkarReset;
+
+  /// No description provided for @azkarMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning azkar'**
+  String get azkarMorning;
+
+  /// No description provided for @azkarEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening azkar'**
+  String get azkarEvening;
+
+  /// No description provided for @azkarAfterPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'After prayer'**
+  String get azkarAfterPrayer;
+
+  /// No description provided for @azkarSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Before sleep'**
+  String get azkarSleep;
+
+  /// No description provided for @azkarWake.
+  ///
+  /// In en, this message translates to:
+  /// **'On waking'**
+  String get azkarWake;
+
+  /// No description provided for @azkarOfferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Azkar habits'**
+  String get azkarOfferTitle;
+
+  /// No description provided for @azkarOfferBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add morning and evening azkar to your daily habits? Finishing them in the azkar book ticks them off, with reminders after Fajr and Asr.'**
+  String get azkarOfferBody;
+
+  /// No description provided for @azkarOfferAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get azkarOfferAdd;
+
+  /// No description provided for @azkarOfferLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get azkarOfferLater;
+
+  /// No description provided for @azkarAddHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Add as a daily habit'**
+  String get azkarAddHabit;
+
+  /// No description provided for @azkarHabitAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your habits'**
+  String get azkarHabitAdded;
+
+  /// No description provided for @reminderAfterPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'After {prayer}'**
+  String reminderAfterPrayer(String prayer);
+
   /// No description provided for @settingsTheme.
   ///
   /// In en, this message translates to:

@@ -308,10 +308,13 @@ class _HabitDetailState extends State<HabitDetail> {
                       ),
                       title: Text(l10n.reminderLabel),
                       subtitle: Text(
-                        widget.habit.hasReminder
-                            ? l10n.reminderDailyAt(_formatReminderTime(
-                                context, widget.habit.reminderTime!))
-                            : l10n.reminderOff,
+                        !widget.habit.hasReminder
+                            ? l10n.reminderOff
+                            : widget.habit.reminderAfterPrayer != null
+                                ? afterPrayerLabel(
+                                    context, widget.habit.reminderAfterPrayer!)
+                                : l10n.reminderDailyAt(_formatReminderTime(
+                                    context, widget.habit.reminderTime!)),
                       ),
                       trailing: const Icon(Icons.edit_outlined),
                       onTap: () async {

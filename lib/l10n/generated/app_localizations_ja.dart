@@ -36,6 +36,51 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsTitle => '設定';
 
   @override
+  String get navAzkar => 'アズカール';
+
+  @override
+  String get azkarReset => '最初から';
+
+  @override
+  String get azkarMorning => '朝のアズカール';
+
+  @override
+  String get azkarEvening => '夕方のアズカール';
+
+  @override
+  String get azkarAfterPrayer => '礼拝の後';
+
+  @override
+  String get azkarSleep => '就寝前';
+
+  @override
+  String get azkarWake => '起床時';
+
+  @override
+  String get azkarOfferTitle => 'アズカールの習慣';
+
+  @override
+  String get azkarOfferBody =>
+      '朝と夕方のアズカールを毎日の習慣に追加しますか？読み終えると自動でチェックされ、ファジュルとアスルの後に通知します。';
+
+  @override
+  String get azkarOfferAdd => '追加';
+
+  @override
+  String get azkarOfferLater => '今はしない';
+
+  @override
+  String get azkarAddHabit => '毎日の習慣に追加';
+
+  @override
+  String get azkarHabitAdded => '習慣に追加しました';
+
+  @override
+  String reminderAfterPrayer(String prayer) {
+    return '$prayerの後';
+  }
+
+  @override
   String get settingsTheme => 'テーマ';
 
   @override

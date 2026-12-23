@@ -609,7 +609,9 @@ class NotificationService {
     final done = habit.getStatus(DateTime.now()) == Status.SUCCESS;
     // Cancelling also removes a reminder that is already showing, so only do it
     // for a finished habit, or for interval habits whose slots shift.
-    if (done || habit.habitDays == HabitDays.REPEATING) {
+    if (done ||
+        habit.habitDays == HabitDays.REPEATING ||
+        habit.reminderAfterPrayer != null) {
       for (var slot = 0; slot < _kRepeatingReminderHorizon; slot++) {
         await _notificationsPlugin.cancel(id: _habitReminderId(id, slot));
       }
@@ -682,8 +684,13 @@ class NotificationService {
       ),
     );
     final payload = '$_kHabitReminderPayloadPrefix$habitId';
-    final occurrences = habitReminderOccurrences(habit, now, hour, minute,
-        doneToday: habit.getStatus(DateTime.now()) == Status.SUCCESS);
+    final doneToday = habit.getStatus(DateTime.now()) == Status.SUCCESS;
+    final occurrences = habit.reminderAfterPrayer != null
+        ? prayerReminderOccurrences(habit, now,
+            timeOn: (date) => _timeAfterPrayer(habit, date),
+            doneToday: doneToday)
+        : habitReminderOccurrences(habit, now, hour, minute,
+            doneToday: doneToday);
 
     for (final occurrence in occurrences) {
       try {
@@ -704,6 +711,42 @@ class NotificationService {
         _log('Habit "$displayName" reminder schedule FAILED: $e');
       }
     }
+  }
+
+  /// A quarter of an hour after the congregation is due to start.
+  static DateTime _timeAfterPrayer(Habit habit, DateTime date) {
+    final i = habit.reminderAfterPrayer!;
+    final times = PrayerSettings.timesFor(date);
+    final adhan = [
+      times.fajr,
+      times.dhuhr,
+      times.asr,
+      times.maghrib,
+      times.isha,
+    ][i];
+    return adhan.add(Duration(minutes: PrayerSettings.iqamaMinutes[i] + 15));
+  }
+
+  /// Prayer times move daily, so these are single alarms for the coming days,
+  /// renewed whenever the app is opened.
+  @visibleForTesting
+  static List<HabitReminderOccurrence> prayerReminderOccurrences(
+    Habit habit,
+    tz.TZDateTime now, {
+    required DateTime Function(DateTime date) timeOn,
+    required bool doneToday,
+  }) {
+    final result = <HabitReminderOccurrence>[];
+    for (var day = doneToday ? 1 : 0;
+        result.length < _kRepeatingReminderHorizon && day < 60;
+        day++) {
+      final date = DateTime(now.year, now.month, now.day + day);
+      if (!habit.isHabitDay(date)) continue;
+      final time = tz.TZDateTime.from(timeOn(date), tz.local);
+      if (!time.isAfter(now)) continue;
+      result.add(HabitReminderOccurrence(slot: result.length, date: time));
+    }
+    return result;
   }
 
   static int _habitReminderId(int habitId, int slot) =>

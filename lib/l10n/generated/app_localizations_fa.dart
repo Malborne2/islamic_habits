@@ -36,6 +36,51 @@ class AppLocalizationsFa extends AppLocalizations {
   String get settingsTitle => 'تنظیمات';
 
   @override
+  String get navAzkar => 'اذکار';
+
+  @override
+  String get azkarReset => 'شروع دوباره';
+
+  @override
+  String get azkarMorning => 'اذکار صبح';
+
+  @override
+  String get azkarEvening => 'اذکار شام';
+
+  @override
+  String get azkarAfterPrayer => 'اذکار بعد از نماز';
+
+  @override
+  String get azkarSleep => 'اذکار خواب';
+
+  @override
+  String get azkarWake => 'اذکار بیداری';
+
+  @override
+  String get azkarOfferTitle => 'عادت‌های اذکار';
+
+  @override
+  String get azkarOfferBody =>
+      'اذکار صبح و شام به عادت‌های روزانه اضافه شود؟ با تمام کردن آنها در بخش اذکار خودکار ثبت می‌شوند و پس از فجر و عصر یادآوری می‌شود.';
+
+  @override
+  String get azkarOfferAdd => 'افزودن';
+
+  @override
+  String get azkarOfferLater => 'فعلاً نه';
+
+  @override
+  String get azkarAddHabit => 'افزودن به عادت‌های روزانه';
+
+  @override
+  String get azkarHabitAdded => 'به عادت‌ها اضافه شد';
+
+  @override
+  String reminderAfterPrayer(String prayer) {
+    return 'بعد از $prayer';
+  }
+
+  @override
   String get settingsTheme => 'پوسته';
 
   @override

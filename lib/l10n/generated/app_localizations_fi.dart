@@ -36,6 +36,51 @@ class AppLocalizationsFi extends AppLocalizations {
   String get settingsTitle => 'Asetukset';
 
   @override
+  String get navAzkar => 'Muistelut';
+
+  @override
+  String get azkarReset => 'Aloita alusta';
+
+  @override
+  String get azkarMorning => 'Aamun muistelut';
+
+  @override
+  String get azkarEvening => 'Illan muistelut';
+
+  @override
+  String get azkarAfterPrayer => 'Rukouksen jälkeen';
+
+  @override
+  String get azkarSleep => 'Ennen nukkumaanmenoa';
+
+  @override
+  String get azkarWake => 'Herätessä';
+
+  @override
+  String get azkarOfferTitle => 'Muistelutavat';
+
+  @override
+  String get azkarOfferBody =>
+      'Lisätäänkö aamun ja illan muistelut päivittäisiin tapoihisi? Ne merkitään tehdyiksi, kun luet ne loppuun, ja saat muistutuksen fajrin ja asrin jälkeen.';
+
+  @override
+  String get azkarOfferAdd => 'Lisää';
+
+  @override
+  String get azkarOfferLater => 'Ei nyt';
+
+  @override
+  String get azkarAddHabit => 'Lisää päivittäiseksi tavaksi';
+
+  @override
+  String get azkarHabitAdded => 'Lisätty tapoihin';
+
+  @override
+  String reminderAfterPrayer(String prayer) {
+    return '$prayer-rukouksen jälkeen';
+  }
+
+  @override
   String get settingsTheme => 'Teema';
 
   @override

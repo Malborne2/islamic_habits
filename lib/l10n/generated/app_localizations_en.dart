@@ -36,6 +36,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
+  String get navAzkar => 'Azkar';
+
+  @override
+  String get azkarReset => 'Start again';
+
+  @override
+  String get azkarMorning => 'Morning azkar';
+
+  @override
+  String get azkarEvening => 'Evening azkar';
+
+  @override
+  String get azkarAfterPrayer => 'After prayer';
+
+  @override
+  String get azkarSleep => 'Before sleep';
+
+  @override
+  String get azkarWake => 'On waking';
+
+  @override
+  String get azkarOfferTitle => 'Azkar habits';
+
+  @override
+  String get azkarOfferBody =>
+      'Add morning and evening azkar to your daily habits? Finishing them in the azkar book ticks them off, with reminders after Fajr and Asr.';
+
+  @override
+  String get azkarOfferAdd => 'Add';
+
+  @override
+  String get azkarOfferLater => 'Not now';
+
+  @override
+  String get azkarAddHabit => 'Add as a daily habit';
+
+  @override
+  String get azkarHabitAdded => 'Added to your habits';
+
+  @override
+  String reminderAfterPrayer(String prayer) {
+    return 'After $prayer';
+  }
+
+  @override
   String get settingsTheme => 'Theme';
 
   @override

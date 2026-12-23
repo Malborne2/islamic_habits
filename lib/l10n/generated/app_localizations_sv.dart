@@ -36,6 +36,51 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsTitle => 'Inställningar';
 
   @override
+  String get navAzkar => 'Adhkar';
+
+  @override
+  String get azkarReset => 'Börja om';
+
+  @override
+  String get azkarMorning => 'Morgonens adhkar';
+
+  @override
+  String get azkarEvening => 'Kvällens adhkar';
+
+  @override
+  String get azkarAfterPrayer => 'Efter bönen';
+
+  @override
+  String get azkarSleep => 'Före sömnen';
+
+  @override
+  String get azkarWake => 'Vid uppvaknandet';
+
+  @override
+  String get azkarOfferTitle => 'Adhkar-vanor';
+
+  @override
+  String get azkarOfferBody =>
+      'Lägga till morgonens och kvällens adhkar bland dina dagliga vanor? De bockas av när du läst klart, med påminnelser efter fajr och asr.';
+
+  @override
+  String get azkarOfferAdd => 'Lägg till';
+
+  @override
+  String get azkarOfferLater => 'Inte nu';
+
+  @override
+  String get azkarAddHabit => 'Lägg till som daglig vana';
+
+  @override
+  String get azkarHabitAdded => 'Tillagd bland dina vanor';
+
+  @override
+  String reminderAfterPrayer(String prayer) {
+    return 'Efter $prayer';
+  }
+
+  @override
   String get settingsTheme => 'Tema';
 
   @override

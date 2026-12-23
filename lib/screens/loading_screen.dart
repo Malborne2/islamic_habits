@@ -1,3 +1,5 @@
+import 'package:islamic_habits/utility/azkar_habits.dart';
+import 'package:islamic_habits/l10n/generated/app_localizations.dart';
 import 'dart:ui';
 
 import 'package:islamic_habits/screens/main_screen.dart';
@@ -42,6 +44,7 @@ class _LoadingScreenState extends State<LoadingScreen> {
       for (Habit habit in islamicHabits) {
         await dao.addHabit(habit);
       }
+      islamicHabits.addAll(await addAzkarHabits(kDefaultAzkarSets));
     } else {
       islamicHabits = await dao.getActive();
     }
@@ -78,6 +81,11 @@ class _LoadingScreenState extends State<LoadingScreen> {
       await SharedPreferencesHelper.setOnboardingCompleted(true);
     }
 
+    // New installs already have the habits, so only existing ones are asked.
+    if (await takeAzkarOffer() && mounted && await _offerAzkarHabits()) {
+      islamicHabits.addAll(await addAzkarHabits(kDefaultAzkarSets));
+    }
+
     await NotificationService.requestPermission();
     await NotificationService.scheduleTodayReminders();
     await NotificationService.scheduleHabitReminders();
@@ -97,6 +105,31 @@ class _LoadingScreenState extends State<LoadingScreen> {
     setState(() {
       loading = false;
     });
+  }
+
+  Future<bool> _offerAzkarHabits() async {
+    final added = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        final l10n = AppLocalizations.of(context);
+        return AlertDialog(
+          title: Text(l10n.azkarOfferTitle),
+          content: Text(l10n.azkarOfferBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.azkarOfferLater),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.azkarOfferAdd),
+            ),
+          ],
+        );
+      },
+    );
+    return added ?? false;
   }
 
   @override
