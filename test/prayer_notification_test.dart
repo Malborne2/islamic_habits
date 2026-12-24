@@ -10,11 +10,20 @@ void main() {
       for (var prayer = 0; prayer < 5; prayer++) {
         ids.add(NotificationService.prayerReminderId(date, prayer));
         ids.add(NotificationService.adhanId(date, prayer));
+        ids.add(NotificationService.iqamaAlertId(date, prayer));
       }
     }
-    expect(ids.length, 70);
+    expect(ids.length, 105);
     // Below the habit reminders, and clear of the Settings test (99).
     expect(ids.every((id) => id < 1000 && id != 99), isTrue);
+  });
+
+  test('the iqama alert comes five minutes before the iqama', () {
+    final adhan = DateTime(2026, 12, 24, 12);
+    expect(NotificationService.iqamaAlertTime(adhan, 20),
+        DateTime(2026, 12, 24, 12, 15));
+    expect(NotificationService.iqamaAlertTime(adhan, 5), adhan);
+    expect(NotificationService.iqamaAlertTime(adhan, 3), isNull);
   });
 
   test('the id does not depend on the time of day', () {

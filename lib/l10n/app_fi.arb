@@ -402,5 +402,11 @@
   "notificationRamadanWeekTitle": "Ramadaniin on viikko",
   "notificationRamadanWeekBody": "Avaa ja tee suunnitelmasi.",
   "notificationRamadanEveTitle": "Ramadanin odotetaan alkavan huomenna",
-  "notificationRamadanEveBody": "Suhur päättyy klo {time}."
+  "notificationRamadanEveBody": "Suhur päättyy klo {time}.",
+  "prayerTimingsTitle": "Rukousten ajoitus",
+  "iqamaAfterAdhanTab": "Iqama adhanin jälkeen",
+  "iqamaAlertLabel": "Ennen iqamaa",
+  "iqamaAlertSubtitle": "Muistutus ennen jokaista iqamaa",
+  "notificationIqamaTitle": "Iqama alkaa pian",
+  "notificationIqamaBody": "{prayer}: iqama {minutes} minuutin kuluttua"
 }

@@ -402,5 +402,11 @@
   "notificationRamadanWeekTitle": "یک هفته تا رمضان مانده است",
   "notificationRamadanWeekBody": "برای تنظیم برنامه‌تان باز کنید.",
   "notificationRamadanEveTitle": "انتظار می‌رود فردا اول رمضان باشد",
-  "notificationRamadanEveBody": "سحر ساعت {time} تمام می‌شود."
+  "notificationRamadanEveBody": "سحر ساعت {time} تمام می‌شود.",
+  "prayerTimingsTitle": "زمان‌بندی نماز",
+  "iqamaAfterAdhanTab": "اقامه پس از اذان",
+  "iqamaAlertLabel": "پیش از اقامه",
+  "iqamaAlertSubtitle": "یادآوری پیش از هر اقامه",
+  "notificationIqamaTitle": "اقامه نزدیک است",
+  "notificationIqamaBody": "اقامهٔ {prayer} تا {minutes} دقیقهٔ دیگر"
 }

@@ -402,5 +402,11 @@
   "notificationRamadanWeekTitle": "En uke igjen til ramadan",
   "notificationRamadanWeekBody": "Åpne for å lage planen din.",
   "notificationRamadanEveTitle": "Ramadan ventes å starte i morgen",
-  "notificationRamadanEveBody": "Suhur slutter {time}."
+  "notificationRamadanEveBody": "Suhur slutter {time}.",
+  "prayerTimingsTitle": "Bønnetider og påminnelser",
+  "iqamaAfterAdhanTab": "Iqama etter adhan",
+  "iqamaAlertLabel": "Før iqama",
+  "iqamaAlertSubtitle": "En påminnelse før hver iqama",
+  "notificationIqamaTitle": "Snart iqama",
+  "notificationIqamaBody": "Iqama for {prayer} om {minutes} minutter"
 }

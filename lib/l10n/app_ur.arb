@@ -402,5 +402,11 @@
   "notificationRamadanWeekTitle": "رمضان میں ایک ہفتہ باقی ہے",
   "notificationRamadanWeekBody": "اپنا منصوبہ بنانے کے لیے کھولیں۔",
   "notificationRamadanEveTitle": "کل یکم رمضان متوقع ہے",
-  "notificationRamadanEveBody": "سحری کا وقت {time} پر ختم ہوتا ہے۔"
+  "notificationRamadanEveBody": "سحری کا وقت {time} پر ختم ہوتا ہے۔",
+  "prayerTimingsTitle": "نماز کے اوقاتِ یاد دہانی",
+  "iqamaAfterAdhanTab": "اذان کے بعد اقامت",
+  "iqamaAlertLabel": "اقامت سے پہلے",
+  "iqamaAlertSubtitle": "ہر اقامت سے پہلے یاد دہانی",
+  "notificationIqamaTitle": "اقامت ہونے والی ہے",
+  "notificationIqamaBody": "{prayer} کی اقامت {minutes} منٹ میں"
 }

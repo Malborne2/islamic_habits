@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:islamic_habits/screens/prayer_timings_screen.dart';
 import 'package:islamic_habits/utility/hijri_names.dart';
 import 'package:flutter/material.dart';
 import 'package:hijri/hijri_calendar.dart';
@@ -115,66 +116,10 @@ class _PrayersScreenState extends State<PrayersScreen> with RouteAware {
     await NotificationService.schedulePrayerNotifications();
   }
 
-  Future<void> _editIqama(int index) async {
-    final l10n = AppLocalizations.of(context);
-    var minutes = PrayerSettings.iqamaMinutes[index];
-    final result = await showDialog<int>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text('${l10n.iqamaLabel} · ${_names(l10n)[index]}'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l10n.iqamaMinutesTitle, textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.remove_circle_outline),
-                    onPressed: minutes > 0
-                        ? () => setDialogState(() => minutes--)
-                        : null,
-                  ),
-                  SizedBox(
-                    width: 72,
-                    child: Text(
-                      localizeDigits(context, '$minutes'),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontSize: 28, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.add_circle_outline),
-                    onPressed: minutes < 90
-                        ? () => setDialogState(() => minutes++)
-                        : null,
-                  ),
-                ],
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, minutes),
-              child: Text(MaterialLocalizations.of(context).okButtonLabel),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (result == null) return;
-    await PrayerSettings.setIqamaMinutes(index, result);
+  Future<void> _openTimings() async {
+    await Navigator.push(context,
+        MaterialPageRoute(builder: (context) => const PrayerTimingsScreen()));
     if (mounted) setState(() {});
-    // The reminders are timed from the iqama.
-    await NotificationService.schedulePrayerNotifications();
-    await NotificationService.scheduleHabitReminders();
   }
 
   Widget _header(AppLocalizations l10n, PrayerMoment moment, DateTime now) {
@@ -295,7 +240,7 @@ class _PrayersScreenState extends State<PrayersScreen> with RouteAware {
                             color: color)),
                   ),
                   InkWell(
-                    onTap: () => _editIqama(index),
+                    onTap: _openTimings,
                     child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 2 * _scale),
                       child: FittedBox(

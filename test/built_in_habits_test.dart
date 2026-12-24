@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_habits/utility/ramadan.dart';
 import 'package:islamic_habits/utility/azkar_habits.dart';
 import 'package:islamic_habits/utility/built_in_habits.dart';
 import 'package:islamic_habits/utility/data_access_object.dart';
@@ -86,5 +87,26 @@ void main() {
     final back = all.singleWhere((h) => h.name == 'Reciting the Quran');
     expect(back.id, quran.id);
     expect(back.habitData.keys, containsAll(['2026-12-01', '2026-12-02']));
+  });
+
+  test('the old khatma habit goes into the Quran habit', () async {
+    await ensureBuiltInHabits();
+    await dao.addHabit(_named('Ramadan Khatma', data: {
+      '2027-02-10': {'0': 30}
+    })
+      ..ramadanPlan = 'khatma'
+      ..successValue = 42);
+    await ensureBuiltInHabits();
+    final all = await dao.getAll();
+    expect(all.where((h) => h.ramadanPlan == 'khatma'), isEmpty);
+    final quran = await byName('Reciting the Quran');
+    expect(quran.getHabitDataValue(DateTime(2027, 2, 10)), 30);
+    expect(quran.ramadanGoalOn(DateTime(2027, 2, 10)), 42);
+  });
+
+  test('taraweeh is listed only in Ramadan', () async {
+    await dao.addHabit(newTaraweehHabit());
+    expect((await dao.getUnarchived()), hasLength(1));
+    expect(await dao.getActive(), hasLength(isRamadan(DateTime.now()) ? 1 : 0));
   });
 }

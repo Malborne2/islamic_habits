@@ -1018,4 +1018,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String notificationRamadanEveBody(String time) {
     return 'スフールは$timeに終わります。';
   }
+
+  @override
+  String get prayerTimingsTitle => '礼拝のタイミング';
+
+  @override
+  String get iqamaAfterAdhanTab => 'アザーンからイカーマ';
+
+  @override
+  String get iqamaAlertLabel => 'イカーマの前';
+
+  @override
+  String get iqamaAlertSubtitle => '各イカーマの前にお知らせします';
+
+  @override
+  String get notificationIqamaTitle => 'まもなくイカーマ';
+
+  @override
+  String notificationIqamaBody(String prayer, int minutes) {
+    return '$prayerのイカーマまで$minutes分';
+  }
 }

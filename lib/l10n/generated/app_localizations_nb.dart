@@ -1048,4 +1048,24 @@ class AppLocalizationsNb extends AppLocalizations {
   String notificationRamadanEveBody(String time) {
     return 'Suhur slutter $time.';
   }
+
+  @override
+  String get prayerTimingsTitle => 'Bønnetider og påminnelser';
+
+  @override
+  String get iqamaAfterAdhanTab => 'Iqama etter adhan';
+
+  @override
+  String get iqamaAlertLabel => 'Før iqama';
+
+  @override
+  String get iqamaAlertSubtitle => 'En påminnelse før hver iqama';
+
+  @override
+  String get notificationIqamaTitle => 'Snart iqama';
+
+  @override
+  String notificationIqamaBody(String prayer, int minutes) {
+    return 'Iqama for $prayer om $minutes minutter';
+  }
 }

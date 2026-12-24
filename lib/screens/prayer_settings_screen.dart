@@ -4,6 +4,7 @@ import 'package:adhan/adhan.dart';
 import 'package:flutter/material.dart';
 import 'package:islamic_habits/l10n/generated/app_localizations.dart';
 import 'package:islamic_habits/screens/city_picker_screen.dart';
+import 'package:islamic_habits/screens/prayer_timings_screen.dart';
 import 'package:islamic_habits/utility/adhan_voice_i18n.dart';
 import 'package:islamic_habits/utility/auto_prayer_settings.dart';
 import 'package:islamic_habits/utility/constants.dart';
@@ -346,75 +347,21 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> with Widget
     if (mounted) _exitNow();
   }
 
-  Future<void> _changeReminderMinutes(int index, int minutes) async {
-    setState(() {});
-    await PrayerSettings.setReminderMinutes(index, minutes);
-    await NotificationService.schedulePrayerNotifications();
-    await NotificationService.scheduleHabitReminders();
-  }
-
-  // How long after each iqama "did you pray?" is asked.
-  List<Widget> _reminderDelays(AppLocalizations l10n) {
-    final names = [
-      l10n.prayerFajr,
-      l10n.prayerDhuhr,
-      l10n.prayerAsr,
-      l10n.prayerMaghrib,
-      l10n.prayerIsha,
-    ];
-    return [
-      Text(l10n.reminderAfterIqama,
-          style: const TextStyle(fontWeight: FontWeight.bold)),
-      for (var i = 0; i < names.length; i++)
-        Row(children: [
-          Expanded(child: Text(names[i])),
-          IconButton(
-            icon: const Icon(Icons.remove_circle_outline),
-            onPressed: PrayerSettings.reminderMinutes[i] > 0
-                ? () => _changeReminderMinutes(
-                    i, PrayerSettings.reminderMinutes[i] - 5)
-                : null,
-          ),
-          SizedBox(
-            width: 72,
-            child: Text(
-              localizeDigits(
-                  context,
-                  l10n.reminderMinutesShort(
-                      PrayerSettings.reminderMinutes[i])),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.add_circle_outline),
-            onPressed: PrayerSettings.reminderMinutes[i] < 60
-                ? () => _changeReminderMinutes(
-                    i, PrayerSettings.reminderMinutes[i] + 5)
-                : null,
-          ),
-        ]),
-      const SizedBox(height: 8),
-    ];
-  }
-
   Future<void> _onRemindersChanged(bool value) async {
-    if (value) {
-      final granted = await NotificationService.requestPermission();
-      if (!granted && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(
-                AppLocalizations.of(context).notificationPermissionDenied)));
-      }
-      // Prompt for exact-alarm access right away too, so reminders are
-      // reliable from the start instead of only after the user notices
-      // they're late and digs for the button below.
-      await NotificationService.requestExactAlarmPermission();
-    }
+    if (value) await askToNotify(context);
     await _checkPermissions();
     if (!mounted) return;
     setState(() => _remindersEnabled = value);
     await PrayerSettings.setRemindersEnabled(value);
     await NotificationService.schedulePrayerNotifications();
+  }
+
+  Future<void> _openTimings() async {
+    await Navigator.push(context,
+        MaterialPageRoute(builder: (context) => const PrayerTimingsScreen()));
+    await _checkPermissions();
+    if (!mounted) return;
+    setState(() => _remindersEnabled = PrayerSettings.remindersEnabled);
   }
 
   @override
@@ -442,6 +389,12 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> with Widget
                 value: _remindersEnabled,
                 onChanged: _onRemindersChanged,
               ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.prayerTimingsTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openTimings,
+              ),
               if (!_notificationsOn)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -456,7 +409,6 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> with Widget
                     child: Text(l10n.turnOnNotifications),
                   ),
                 ),
-              if (_remindersEnabled) ..._reminderDelays(l10n),
               TextButton(
                 onPressed: NotificationService.sendTestNotification,
                 child: Text(l10n.sendTestReminder),

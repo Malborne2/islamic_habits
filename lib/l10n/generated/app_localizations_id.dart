@@ -1047,4 +1047,24 @@ class AppLocalizationsId extends AppLocalizations {
   String notificationRamadanEveBody(String time) {
     return 'Sahur berakhir pukul $time.';
   }
+
+  @override
+  String get prayerTimingsTitle => 'Pengaturan waktu salat';
+
+  @override
+  String get iqamaAfterAdhanTab => 'Iqamah setelah azan';
+
+  @override
+  String get iqamaAlertLabel => 'Sebelum iqamah';
+
+  @override
+  String get iqamaAlertSubtitle => 'Pengingat sebelum setiap iqamah';
+
+  @override
+  String get notificationIqamaTitle => 'Segera iqamah';
+
+  @override
+  String notificationIqamaBody(String prayer, int minutes) {
+    return 'Iqamah $prayer dalam $minutes menit';
+  }
 }

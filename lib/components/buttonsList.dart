@@ -60,7 +60,9 @@ class _ButtonsListState extends State<ButtonsList> {
       setState(() {
         final currentValue = widget.habit.getHabitDataValue(day);
         if (currentValue == 1)
-          widget.habit.setHabitDataValue(day, 0);
+          // Nothing can be missed on a day off, so there is no "no" there.
+          widget.habit
+              .setHabitDataValue(day, _isOptional(day) ? null : 0);
         else if (currentValue == 0)
           widget.habit.setHabitDataValue(day, null);
         else
@@ -85,20 +87,23 @@ class _ButtonsListState extends State<ButtonsList> {
     return i < widget.length + getWeekDaysDiff() && i >= getWeekDaysDiff();
   }
 
+  bool _isOptional(DateTime date) =>
+      !widget.habit.isHabitDay(date) || widget.habit.isBonusDay(date);
+
   // A day that isn't scheduled for this habit doesn't break the streak; if
   // both the nearest scheduled day before and after it were completed, it
   // should visually read as part of the same unbroken chain.
   bool _isBridgedOffDay(DateTime date) {
-    if (widget.habit.isHabitDay(date)) return false;
+    if (widget.habit.countsOn(date)) return false;
     DateTime prev = addDays(date, -1);
     int guard = 0;
-    while (!widget.habit.isHabitDay(prev) && guard < 14) {
+    while (!widget.habit.countsOn(prev) && guard < 14) {
       prev = addDays(prev, -1);
       guard++;
     }
     DateTime next = addDays(date, 1);
     guard = 0;
-    while (!widget.habit.isHabitDay(next) && guard < 14) {
+    while (!widget.habit.countsOn(next) && guard < 14) {
       next = addDays(next, 1);
       guard++;
     }
@@ -135,6 +140,11 @@ class _ButtonsListState extends State<ButtonsList> {
 
           final chainColor = widget.habit.color.withValues(alpha: 0.8);
           final showChain = isHabitButton(i);
+          final dayOff = _isOptional(date);
+          // A "no" or a shortfall on a day off doesn't count, so it isn't
+          // shown as a miss either.
+          final missedDayOff =
+              dayOff && widget.habit.getStatus(date) == Status.FAIL;
 
           return SizedBox(
             width: itemWidth,
@@ -194,8 +204,11 @@ class _ButtonsListState extends State<ButtonsList> {
                             // actually logged; if the user did the habit
                             // anyway on a day it isn't scheduled, it's a
                             // real success and should render fully colored.
-                            outlineOnly: !widget.habit.isHabitDay(date) &&
-                                !widget.habit.hasData(date) &&
+                            outlineOnly: dayOff &&
+                                (!widget.habit.hasData(date) ||
+                                    missedDayOff &&
+                                        widget.habit.type ==
+                                            HabitType.YES_NO) &&
                                 _isBridgedOffDay(date),
                             onPressed: isTodayOrBefore(date)
                                 ? () {
@@ -204,7 +217,9 @@ class _ButtonsListState extends State<ButtonsList> {
                                     });
                                   }
                                 : () {},
-                            status: widget.habit.getStatus(date),
+                            status: missedDayOff
+                                ? Status.NO_DATA
+                                : widget.habit.getStatus(date),
                           )
                         : RawMaterialButton(
                             onPressed: null,
@@ -229,6 +244,19 @@ class _ButtonsListState extends State<ButtonsList> {
                     ),
                   ],
                 ),
+                if (showChain && widget.habit.isSpecialFast(date))
+                  IgnorePointer(
+                    child: Transform.translate(
+                      offset: Offset(0, diameter * 0.3),
+                      child: Container(
+                        key: const ValueKey('specialFast'),
+                        width: diameter * 0.13,
+                        height: diameter * 0.13,
+                        decoration: const BoxDecoration(
+                            color: Colors.amber, shape: BoxShape.circle),
+                      ),
+                    ),
+                  ),
               ],
             ),
           );

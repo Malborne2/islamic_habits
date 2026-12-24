@@ -2,6 +2,7 @@ import 'package:sembast/sembast.dart';
 import 'package:islamic_habits/utility/app_database.dart';
 import 'package:islamic_habits/utility/built_in_habits.dart';
 import 'package:islamic_habits/utility/habit.dart';
+import 'package:islamic_habits/utility/ramadan.dart';
 
 class HabitDao {
   static const String HABIT_STORE_NAME = 'habits';
@@ -110,7 +111,16 @@ class HabitDao {
   // Active habits drive Home, the drawer, reminders, and statistics; archived
   // ones are only listed on the archive screen. getAll() deliberately keeps
   // returning everything so backups still include archived habits.
+  // The Ramadan plan's habits are listed only during the month.
   Future<List<Habit>> getActive() async {
+    final ramadan = isRamadan(DateTime.now());
+    return (await getUnarchived())
+        .where((habit) => ramadan || habit.ramadanPlan == null)
+        .toList();
+  }
+
+  /// Every habit still in use, in season or not.
+  Future<List<Habit>> getUnarchived() async {
     return (await getAll()).where((habit) => !habit.archived).toList();
   }
 

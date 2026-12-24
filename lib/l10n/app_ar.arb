@@ -402,5 +402,11 @@
   "notificationRamadanWeekTitle": "بقي أسبوع على رمضان",
   "notificationRamadanWeekBody": "افتح التطبيق لإعداد خطتك.",
   "notificationRamadanEveTitle": "من المتوقع أن يكون غدًا أول رمضان",
-  "notificationRamadanEveBody": "ينتهي السحور الساعة {time}."
+  "notificationRamadanEveBody": "ينتهي السحور الساعة {time}.",
+  "prayerTimingsTitle": "توقيت الإقامة والتذكير",
+  "iqamaAfterAdhanTab": "الإقامة بعد الأذان",
+  "iqamaAlertLabel": "قبل الإقامة",
+  "iqamaAlertSubtitle": "تذكير قبل كل إقامة",
+  "notificationIqamaTitle": "اقتربت الإقامة",
+  "notificationIqamaBody": "إقامة صلاة {prayer} بعد {minutes} دقائق"
 }

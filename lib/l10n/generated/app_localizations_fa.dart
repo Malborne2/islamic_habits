@@ -1045,4 +1045,24 @@ class AppLocalizationsFa extends AppLocalizations {
   String notificationRamadanEveBody(String time) {
     return 'سحر ساعت $time تمام می‌شود.';
   }
+
+  @override
+  String get prayerTimingsTitle => 'زمان‌بندی نماز';
+
+  @override
+  String get iqamaAfterAdhanTab => 'اقامه پس از اذان';
+
+  @override
+  String get iqamaAlertLabel => 'پیش از اقامه';
+
+  @override
+  String get iqamaAlertSubtitle => 'یادآوری پیش از هر اقامه';
+
+  @override
+  String get notificationIqamaTitle => 'اقامه نزدیک است';
+
+  @override
+  String notificationIqamaBody(String prayer, int minutes) {
+    return 'اقامهٔ $prayer تا $minutes دقیقهٔ دیگر';
+  }
 }

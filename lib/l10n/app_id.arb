@@ -402,5 +402,11 @@
   "notificationRamadanWeekTitle": "Ramadan tinggal seminggu lagi",
   "notificationRamadanWeekBody": "Buka untuk menyusun rencana Anda.",
   "notificationRamadanEveTitle": "Ramadan diperkirakan mulai besok",
-  "notificationRamadanEveBody": "Sahur berakhir pukul {time}."
+  "notificationRamadanEveBody": "Sahur berakhir pukul {time}.",
+  "prayerTimingsTitle": "Pengaturan waktu salat",
+  "iqamaAfterAdhanTab": "Iqamah setelah azan",
+  "iqamaAlertLabel": "Sebelum iqamah",
+  "iqamaAlertSubtitle": "Pengingat sebelum setiap iqamah",
+  "notificationIqamaTitle": "Segera iqamah",
+  "notificationIqamaBody": "Iqamah {prayer} dalam {minutes} menit"
 }

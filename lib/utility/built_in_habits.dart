@@ -4,6 +4,8 @@ import 'package:islamic_habits/utility/constants.dart';
 import 'package:islamic_habits/utility/data_access_object.dart';
 import 'package:islamic_habits/utility/fasting.dart';
 import 'package:islamic_habits/utility/habit.dart';
+import 'package:islamic_habits/utility/hijri_date.dart';
+import 'package:islamic_habits/utility/ramadan.dart';
 
 const kQuranName = 'Reciting the Quran';
 const kFastingName = 'Fasting';
@@ -75,11 +77,31 @@ Future<void> _restoreNames(HabitDao dao) async {
   }
 }
 
+/// An early Ramadan plan made the khatma a habit of its own. Its pages and
+/// goal belong on the Quran habit.
+Future<void> _foldOldKhatma(HabitDao dao) async {
+  final habits = await dao.getAll();
+  for (final khatma in habits.where((h) => h.ramadanPlan == 'khatma')) {
+    for (final quran in habits.where((h) => h.name == kQuranName)) {
+      for (final day in khatma.habitData.entries) {
+        quran.habitData.putIfAbsent(day.key, () => day.value);
+      }
+      if (!khatma.archived && (quran.ramadanGoals?.isEmpty ?? true)) {
+        final year = hijriOf(ramadanFrom(DateTime.now()).first).hYear;
+        quran.ramadanGoals = {'$year': khatma.successValue};
+      }
+      await dao.updateHabit(quran);
+      await dao.remove(khatma);
+    }
+  }
+}
+
 /// Adds every built-in habit that is missing: on a new install, after an
 /// update and after restoring an older backup.
 Future<void> ensureBuiltInHabits() async {
   final dao = HabitDao();
   await _restoreNames(dao);
+  await _foldOldKhatma(dao);
   final habits = await dao.getAll();
   final names = {for (final habit in habits) habit.name};
 

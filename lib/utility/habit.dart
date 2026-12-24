@@ -276,7 +276,7 @@ class Habit {
     DateTime day = _dateOnly(DateTime.now());
     final earliestDay = _earliestTrackedDay();
     while (!day.isBefore(earliestDay)) {
-      if (!isHabitDay(day)) {
+      if (!countsOn(day)) {
         day = addDays(day, -1);
         continue;
       }
@@ -296,7 +296,7 @@ class Habit {
     DateTime day = _earliestTrackedDay();
     final today = _dateOnly(DateTime.now());
     while (!day.isAfter(today)) {
-      if (isHabitDay(day)) {
+      if (countsOn(day)) {
         if (getStatus(day) == Status.SUCCESS) {
           current++;
           if (current > maxStreak) maxStreak = current;
@@ -317,7 +317,7 @@ class Habit {
     DateTime day = _earliestTrackedDay();
     final today = _dateOnly(DateTime.now());
     while (!day.isAfter(today)) {
-      if (isHabitDay(day) && !_isPendingToday(day)) {
+      if (countsOn(day) && !_isPendingToday(day)) {
         total++;
         if (getStatus(day) == Status.SUCCESS) success++;
       }
@@ -355,7 +355,7 @@ class Habit {
       int success = 0;
       DateTime day = start;
       while (!day.isAfter(today)) {
-        if (isHabitDay(day) && !_isPendingToday(day)) {
+        if (countsOn(day) && !_isPendingToday(day)) {
           total++;
           if (getStatus(day) == Status.SUCCESS) success++;
         }
@@ -381,6 +381,31 @@ class Habit {
       NotificationService.onTodayLogged(this);
     }
   }
+
+  /// A fast that is there to take or leave: a white day, Arafah, Tasu'a or
+  /// Ashura that is not also a Monday or Thursday. Missing it breaks nothing.
+  bool isBonusDay(DateTime day) {
+    final fasts = fastingOptions;
+    if (fasts == null) return false;
+    final reasons = fastingReasons(day, fasts);
+    return reasons.isNotEmpty &&
+        !reasons.contains(FastingReason.monday) &&
+        !reasons.contains(FastingReason.thursday);
+  }
+
+  /// Whether [day] is marked in the calendar as a special day of fasting.
+  bool isSpecialFast(DateTime day) {
+    final fasts = fastingOptions;
+    if (fasts == null) return false;
+    return fastingReasons(day, fasts).any((reason) =>
+        reason != FastingReason.monday && reason != FastingReason.thursday);
+  }
+
+  /// Whether [day] goes into streaks and rates: every day of the habit, but a
+  /// bonus day only once it has been done.
+  bool countsOn(DateTime day) =>
+      isHabitDay(day) &&
+      (!isBonusDay(day) || getStatus(day) == Status.SUCCESS);
 
   bool isHabitDay(DateTime today) {
     // A khatma is read every day of the month.

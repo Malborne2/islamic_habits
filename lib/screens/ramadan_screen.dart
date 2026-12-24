@@ -35,7 +35,7 @@ class _RamadanScreenState extends State<RamadanScreen> {
   }
 
   Future<void> _load() async {
-    final habits = await HabitDao().getActive();
+    final habits = await HabitDao().getUnarchived();
     final reminders = await ramadanRemindersEnabled();
     if (!mounted) return;
     setState(() {

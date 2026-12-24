@@ -45,11 +45,12 @@ class _BackupScreenState extends State<BackupScreen> {
 
   Future<void> _importBackup() async {
     final l10n = AppLocalizations.of(context);
-    final result = await FilePicker.pickFiles(
+    final picked = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['json'],
     );
-    if (result == null || result.files.single.path == null) return;
+    final path = picked?.path;
+    if (path == null) return;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -73,7 +74,7 @@ class _BackupScreenState extends State<BackupScreen> {
     setState(() => _busy = true);
     try {
       final count =
-          await _backupService.importFromFile(File(result.files.single.path!));
+          await _backupService.importFromFile(File(path));
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (context) => LoadingScreen()),

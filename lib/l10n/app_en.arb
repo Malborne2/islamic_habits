@@ -406,5 +406,12 @@
   "@ramadanPagesPerDay": {"placeholders": {"pages": {"type": "int"}}},
   "@ramadanPagesRead": {"placeholders": {"read": {"type": "int"}, "total": {"type": "int"}}},
   "@ramadanPagesToFinish": {"placeholders": {"pages": {"type": "int"}}},
-  "@notificationRamadanEveBody": {"placeholders": {"time": {"type": "String"}}}
+  "@notificationRamadanEveBody": {"placeholders": {"time": {"type": "String"}}},
+  "prayerTimingsTitle": "Prayer timings",
+  "iqamaAfterAdhanTab": "Iqama after adhan",
+  "iqamaAlertLabel": "Before iqama",
+  "iqamaAlertSubtitle": "A reminder before each iqama",
+  "notificationIqamaTitle": "Iqama soon",
+  "notificationIqamaBody": "{prayer} iqama in {minutes} minutes",
+  "@notificationIqamaBody": {"placeholders": {"prayer": {"type": "String"}, "minutes": {"type": "int"}}}
 }

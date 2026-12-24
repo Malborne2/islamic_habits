@@ -402,5 +402,11 @@
   "notificationRamadanWeekTitle": "ラマダーンまであと1週間",
   "notificationRamadanWeekBody": "開いて計画を立てましょう。",
   "notificationRamadanEveTitle": "明日からラマダーンの見込みです",
-  "notificationRamadanEveBody": "スフールは{time}に終わります。"
+  "notificationRamadanEveBody": "スフールは{time}に終わります。",
+  "prayerTimingsTitle": "礼拝のタイミング",
+  "iqamaAfterAdhanTab": "アザーンからイカーマ",
+  "iqamaAlertLabel": "イカーマの前",
+  "iqamaAlertSubtitle": "各イカーマの前にお知らせします",
+  "notificationIqamaTitle": "まもなくイカーマ",
+  "notificationIqamaBody": "{prayer}のイカーマまで{minutes}分"
 }

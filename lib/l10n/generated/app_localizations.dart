@@ -85,8 +85,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -94,9 +93,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -2013,6 +2010,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suhoor ends at {time}.'**
   String notificationRamadanEveBody(String time);
+
+  /// No description provided for @prayerTimingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer timings'**
+  String get prayerTimingsTitle;
+
+  /// No description provided for @iqamaAfterAdhanTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Iqama after adhan'**
+  String get iqamaAfterAdhanTab;
+
+  /// No description provided for @iqamaAlertLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Before iqama'**
+  String get iqamaAlertLabel;
+
+  /// No description provided for @iqamaAlertSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A reminder before each iqama'**
+  String get iqamaAlertSubtitle;
+
+  /// No description provided for @notificationIqamaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Iqama soon'**
+  String get notificationIqamaTitle;
+
+  /// No description provided for @notificationIqamaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} iqama in {minutes} minutes'**
+  String notificationIqamaBody(String prayer, int minutes);
 }
 
 class _AppLocalizationsDelegate

@@ -400,7 +400,7 @@ bool _isActiveOn(
 ) {
   return !day.isAfter(today) &&
       !day.isBefore(earliest[habit]!) &&
-      habit.isHabitDay(day);
+      habit.countsOn(day);
 }
 
 bool _isPendingToday(Habit habit, DateTime day, DateTime today) {

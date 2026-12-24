@@ -39,7 +39,7 @@ class _TodayOverviewState extends State<TodayOverview> {
       final current = habit.getHabitDataValue(today);
       setState(() {
         if (current == 1) {
-          habit.setHabitDataValue(today, 0);
+          habit.setHabitDataValue(today, habit.isBonusDay(today) ? null : 0);
         } else if (current == 0) {
           habit.setHabitDataValue(today, null);
         } else {

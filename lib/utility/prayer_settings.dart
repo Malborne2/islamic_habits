@@ -73,6 +73,10 @@ class PrayerSettings {
   static HighLatitudeRule highLatitudeRule =
       HighLatitudeRule.middle_of_the_night;
   static bool remindersEnabled = false;
+  // A heads-up shortly before each iqama.
+  static bool iqamaAlertEnabled = false;
+  static const kDefaultIqamaAlertMinutes = 5;
+  static int iqamaAlertMinutes = kDefaultIqamaAlertMinutes;
   static List<PrayerNotifyMode> prayerModes =
       List.filled(5, PrayerNotifyMode.notify);
   // Minutes from each adhan to its iqama, Fajr to Isha. Typical values;
@@ -107,6 +111,8 @@ class PrayerSettings {
   static const _kAdjMaghrib = 'PrayerAdjMaghrib';
   static const _kAdjIsha = 'PrayerAdjIsha';
   static const _kRemindersEnabled = 'PrayerRemindersEnabled';
+  static const _kIqamaAlert = 'PrayerIqamaAlert';
+  static const _kIqamaAlertMinutes = 'PrayerIqamaAlertMinutes';
   static const _kPrayerModes = 'PrayerNotifyModes';
   static const _kAdhanVoice = 'AdhanVoice';
   static const _kIqama = 'PrayerIqamaOffsets';
@@ -158,6 +164,9 @@ class PrayerSettings {
     );
 
     remindersEnabled = prefs.getBool(_kRemindersEnabled) ?? false;
+    iqamaAlertEnabled = prefs.getBool(_kIqamaAlert) ?? false;
+    iqamaAlertMinutes =
+        prefs.getInt(_kIqamaAlertMinutes) ?? kDefaultIqamaAlertMinutes;
 
     final modeIndexes = prefs.getStringList(_kPrayerModes);
     if (modeIndexes != null && modeIndexes.length == 5) {
@@ -199,6 +208,12 @@ class PrayerSettings {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(
         _kIqama, iqamaMinutes.map((m) => '$m').toList());
+  }
+
+  static Future<void> setIqamaAlertMinutes(int minutes) async {
+    iqamaAlertMinutes = minutes;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_kIqamaAlertMinutes, minutes);
   }
 
   static Future<void> setReminderMinutes(int prayerIndex, int minutes) async {
@@ -249,6 +264,12 @@ class PrayerSettings {
     remindersEnabled = value;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kRemindersEnabled, value);
+  }
+
+  static Future<void> setIqamaAlertEnabled(bool value) async {
+    iqamaAlertEnabled = value;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kIqamaAlert, value);
   }
 
   static void applyPlace(String countryCode, double lat, double lon) {

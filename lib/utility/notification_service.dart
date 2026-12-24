@@ -59,7 +59,8 @@ const int _kRepeatingReminderHorizon = 30;
 const int _kPrayerScheduleDays = 7;
 // Each calendar day owns a block of IDs: blocks repeat every ten days, which is
 // longer than the window above, so today's ID is the same however long ago it
-// was scheduled. Within a block, reminders are 0-4 and adhans 10-14.
+// was scheduled. Within a block, reminders are 0-4, adhans 10-14 and iqama
+// alerts 20-24.
 const int _kPrayerDaySlots = 10;
 const int _kPrayerIdStride = 100;
 const String _kHabitUpdatePortName = 'islamic_habits_habit_updates';
@@ -214,7 +215,8 @@ class NotificationService {
     // notification is just dropped, which is why reminders never fired
     // despite scheduling appearing to succeed.
     try {
-      final deviceTimeZone = await FlutterTimezone.getLocalTimezone();
+      final deviceTimeZone =
+          (await FlutterTimezone.getLocalTimezone()).identifier;
       // Some Android builds still report the old (renamed) IANA name, which
       // the timezone package can no longer resolve. Map the common ones to
       // their current names before giving up and staying on UTC.
@@ -454,6 +456,18 @@ class NotificationService {
   static int adhanId(DateTime date, int prayer) =>
       prayerReminderId(date, 10 + prayer);
 
+  @visibleForTesting
+  static int iqamaAlertId(DateTime date, int prayer) =>
+      prayerReminderId(date, 20 + prayer);
+
+  /// When to say that the iqama is coming, or null where it follows the adhan
+  /// too closely for that.
+  @visibleForTesting
+  static DateTime? iqamaAlertTime(DateTime adhan, int iqamaMinutes) {
+    final after = iqamaMinutes - PrayerSettings.iqamaAlertMinutes;
+    return after < 0 ? null : adhan.add(Duration(minutes: after));
+  }
+
   // Cancels pending prayer notifications. IDs listed in [preserveIds] are
   // left untouched so a notification that has already been delivered stays
   // visible when the app reschedules (e.g. on resume right after it fired).
@@ -531,6 +545,15 @@ class NotificationService {
           }
         }
 
+        // Before the iqama, gated only by its own switch.
+        if (PrayerSettings.iqamaAlertEnabled && !logged.contains(i)) {
+          final alert =
+              iqamaAlertTime(times[i], PrayerSettings.iqamaMinutes[i]);
+          if (alert != null && alert.isAfter(now)) {
+            await _scheduleIqamaAlert(date, i, alert, scheduleMode, l10n);
+          }
+        }
+
         // "Did you pray?", gated only by the global switch.
         if (!PrayerSettings.remindersEnabled || logged.contains(i)) continue;
         final time = times[i].add(PrayerSettings.reminderDelay(i));
@@ -604,6 +627,29 @@ class NotificationService {
     );
   }
 
+  static Future<void> _scheduleIqamaAlert(DateTime date, int i, DateTime time,
+      AndroidScheduleMode scheduleMode, AppLocalizations l10n) async {
+    await _notificationsPlugin.zonedSchedule(
+      id: iqamaAlertId(date, i),
+      title: l10n.notificationIqamaTitle,
+      body: l10n.notificationIqamaBody(
+          _localizedPrayerName(l10n, i), PrayerSettings.iqamaAlertMinutes),
+      scheduledDate: tz.TZDateTime.from(time, tz.local),
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          _kChannelId,
+          l10n.channelPrayerReminders,
+          channelDescription: l10n.channelPrayerRemindersDescription,
+          importance: Importance.high,
+          priority: Priority.high,
+          playSound: false,
+          enableVibration: true,
+        ),
+      ),
+      androidScheduleMode: scheduleMode,
+    );
+  }
+
   static NotificationDetails _prayerReminderDetails(AppLocalizations l10n) =>
       NotificationDetails(
         android: AndroidNotificationDetails(
@@ -669,7 +715,16 @@ class NotificationService {
     final now = DateTime.now();
     if (habit.hasData(now)) {
       await _notificationsPlugin.cancel(id: prayerReminderId(now, i));
+      await _notificationsPlugin.cancel(id: iqamaAlertId(now, i));
       return;
+    }
+    if (PrayerSettings.iqamaAlertEnabled) {
+      final alert = iqamaAlertTime(
+          _prayerTimesOn(now)[i], PrayerSettings.iqamaMinutes[i]);
+      if (alert != null && alert.isAfter(now)) {
+        await _scheduleIqamaAlert(now, i, alert, await _scheduleMode(),
+            await _currentLocalizations());
+      }
     }
     if (!PrayerSettings.remindersEnabled) return;
     final time = _prayerTimesOn(now)[i].add(PrayerSettings.reminderDelay(i));
@@ -716,7 +771,8 @@ class NotificationService {
       _log('Could not clear previous habit reminders: $e');
     }
 
-    final habits = await HabitDao().getActive();
+    // Not getActive: taraweeh reminders are set before the month begins.
+    final habits = await HabitDao().getUnarchived();
     final l10n = await _currentLocalizations();
     final scheduleMode = await _scheduleMode();
     _log(
