@@ -57,19 +57,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get azkarWake => 'اذکار بیداری';
 
   @override
-  String get azkarOfferTitle => 'عادت‌های اذکار';
-
-  @override
-  String get azkarOfferBody =>
-      'اذکار صبح و شام به عادت‌های روزانه اضافه شود؟ با تمام کردن آنها در بخش اذکار خودکار ثبت می‌شوند و پس از فجر و عصر یادآوری می‌شود.';
-
-  @override
-  String get azkarOfferAdd => 'افزودن';
-
-  @override
-  String get azkarOfferLater => 'فعلاً نه';
-
-  @override
   String get azkarAddHabit => 'افزودن به عادت‌های روزانه';
 
   @override
@@ -310,10 +297,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get settingsNumerals => 'شکل اعداد';
 
   @override
-  String get numeralsWestern => 'غربی (0, 1, 2…)';
+  String get numeralsWestern => 'غربی (‎0, 1, 2…‎)';
 
   @override
-  String get numeralsEastern => 'عربی شرقی (٠, ١, ٢…)';
+  String get numeralsEastern => 'عربی شرقی (‎٠, ١, ٢…‎)';
 
   @override
   String get unitPages => 'صفحه';
@@ -352,7 +339,21 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get prayerRemindersSubtitle =>
-      '۳۰ دقیقه پس از هر نماز، پرسیده می‌شود که آیا نماز خوانده‌اید';
+      'کمی پس از اقامه هر نماز، پرسیده می‌شود که آیا نماز خوانده‌اید';
+
+  @override
+  String get reminderAfterIqama => 'پرسش پس از اقامه';
+
+  @override
+  String get azkarCountOnBeads => 'شمارش با تسبیح';
+
+  @override
+  String get azkarAllAfterPrayer => 'همه اذکار بعد از نماز';
+
+  @override
+  String reminderMinutesShort(int count) {
+    return '$count دقیقه';
+  }
 
   @override
   String get sendTestReminder => 'ارسال یک یادآور آزمایشی اکنون';
@@ -918,4 +919,68 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get iqamaMinutesTitle => 'دقیقه از اذان تا اقامه';
+
+  @override
+  String get channelPrayerReminders => 'یادآور نماز';
+
+  @override
+  String get channelPrayerRemindersDescription =>
+      'می‌پرسد نماز خوانده‌اید تا ثبت شود';
+
+  @override
+  String get channelAdhan => 'اذان';
+
+  @override
+  String get channelAdhanDescription => 'هنگام وقت نماز اذان پخش می‌کند';
+
+  @override
+  String get channelHabitReminders => 'یادآور عادت‌ها';
+
+  @override
+  String get channelHabitRemindersDescription => 'یادآوری عادت‌های شما';
+
+  @override
+  String get notificationsOffHint =>
+      'اعلان‌ها خاموش است، پس چیزی دریافت نمی‌کنید.';
+
+  @override
+  String get turnOnNotifications => 'روشن کردن';
+
+  @override
+  String get habitFasting => 'روزه';
+
+  @override
+  String get fastingDaysTitle => 'روزهای روزه';
+
+  @override
+  String get fastMonThu => 'دوشنبه و پنجشنبه';
+
+  @override
+  String get fastWhiteDays => 'ایام‌البیض (۱۳، ۱۴، ۱۵)';
+
+  @override
+  String get fastTasuaAshura => 'تاسوعا و عاشورا';
+
+  @override
+  String get fastArafah => 'روز عرفه';
+
+  @override
+  String get fastWhiteDay => 'ایام‌البیض';
+
+  @override
+  String get fastTasua => 'تاسوعا';
+
+  @override
+  String get fastAshura => 'عاشورا';
+
+  @override
+  String get notificationFastingTitle => 'فردا روز روزه است';
+
+  @override
+  String notificationFastingBody(String reason, String time) {
+    return '$reason. سحری تا ساعت $time.';
+  }
+
+  @override
+  String get settingsHijriAdjustment => 'تنظیم تاریخ قمری';
 }

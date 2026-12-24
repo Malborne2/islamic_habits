@@ -57,19 +57,6 @@ class AppLocalizationsNb extends AppLocalizations {
   String get azkarWake => 'Når du våkner';
 
   @override
-  String get azkarOfferTitle => 'Adhkar-vaner';
-
-  @override
-  String get azkarOfferBody =>
-      'Legge til morgenens og kveldens adhkar i de daglige vanene dine? De krysses av når du har lest dem ferdig, med påminnelser etter fajr og asr.';
-
-  @override
-  String get azkarOfferAdd => 'Legg til';
-
-  @override
-  String get azkarOfferLater => 'Ikke nå';
-
-  @override
   String get azkarAddHabit => 'Legg til som daglig vane';
 
   @override
@@ -354,7 +341,21 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get prayerRemindersSubtitle =>
-      '30 minutter etter hver bønn, spør om du har bedt';
+      'Kort tid etter hver iqama, spør om du har bedt';
+
+  @override
+  String get reminderAfterIqama => 'Spør etter iqama';
+
+  @override
+  String get azkarCountOnBeads => 'Tell på perlene';
+
+  @override
+  String get azkarAllAfterPrayer => 'Alle adhkar etter bønnen';
+
+  @override
+  String reminderMinutesShort(int count) {
+    return '$count min';
+  }
 
   @override
   String get sendTestReminder => 'Send en testpåminnelse nå';
@@ -921,4 +922,68 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get iqamaMinutesTitle => 'Minutter fra adhan til iqama';
+
+  @override
+  String get channelPrayerReminders => 'Bønnepåminnelser';
+
+  @override
+  String get channelPrayerRemindersDescription =>
+      'Spør om du har bedt, så du kan føre det opp';
+
+  @override
+  String get channelAdhan => 'Adhan';
+
+  @override
+  String get channelAdhanDescription => 'Spiller adhan ved bønnetid';
+
+  @override
+  String get channelHabitReminders => 'Vanepåminnelser';
+
+  @override
+  String get channelHabitRemindersDescription => 'Påminnelser om vanene dine';
+
+  @override
+  String get notificationsOffHint =>
+      'Varsler er slått av, så ingenting kommer frem.';
+
+  @override
+  String get turnOnNotifications => 'Slå på';
+
+  @override
+  String get habitFasting => 'Faste';
+
+  @override
+  String get fastingDaysTitle => 'Fastedager';
+
+  @override
+  String get fastMonThu => 'Mandag og torsdag';
+
+  @override
+  String get fastWhiteDays => 'De hvite dagene (13, 14, 15)';
+
+  @override
+  String get fastTasuaAshura => 'Tasu\'a og Ashura';
+
+  @override
+  String get fastArafah => 'Arafat-dagen';
+
+  @override
+  String get fastWhiteDay => 'Hvit dag';
+
+  @override
+  String get fastTasua => 'Tasu\'a';
+
+  @override
+  String get fastAshura => 'Ashura';
+
+  @override
+  String get notificationFastingTitle => 'Fastedag i morgen';
+
+  @override
+  String notificationFastingBody(String reason, String time) {
+    return '$reason. Suhoor slutter kl. $time.';
+  }
+
+  @override
+  String get settingsHijriAdjustment => 'Justering av hijri-dato';
 }

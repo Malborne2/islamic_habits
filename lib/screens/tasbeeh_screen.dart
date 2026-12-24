@@ -1,4 +1,8 @@
 import 'dart:async';
+import 'package:islamic_habits/utility/dhikr_meanings.dart';
+import 'package:islamic_habits/utility/numeral_settings.dart';
+import 'package:islamic_habits/screens/azkar_reader_screen.dart';
+import 'package:islamic_habits/utility/azkar.dart';
 import 'dart:math';
 import 'dart:ui';
 import 'dart:ui' as ui show Image;
@@ -38,6 +42,13 @@ class _Dhikr {
         return tr;
     }
   }
+
+  // How the phrase sounds, for those who don't read the Arabic.
+  String transliteration(String languageCode) => languageCode == 'ja' ? ja : tr;
+
+  // What the phrase means, or null in the Arabic interface.
+  String? meaning(String languageCode) =>
+      languageCode == 'ar' ? null : kDhikrMeanings[languageCode]?[en] ?? en;
 }
 
 const _Dhikr _dSubhanallah =
@@ -418,9 +429,27 @@ class _StarsPainter extends CustomPainter {
 
 class TasbeehScreen extends StatefulWidget {
   final List<Habit> habits;
-  const TasbeehScreen({super.key, this.habits = const []});
+
+  /// Set when the azkar book borrows the beads for its tasbih.
+  final TasbihRun? tasbih;
+  const TasbeehScreen({super.key, this.habits = const [], this.tasbih});
   @override
   State<TasbeehScreen> createState() => _TasbeehScreenState();
+}
+
+/// SubhanAllah, Alhamdulillah and Allahu Akbar, [counts] times each, or the
+/// single [phrase] the book names, with [said] of them already behind. The
+/// screen returns how many were said.
+class TasbihRun {
+  final String title;
+  final List<int> counts;
+  final int said;
+  final String? phrase;
+  const TasbihRun(
+      {required this.title,
+      required this.counts,
+      required this.said,
+      this.phrase});
 }
 
 class _Bead {
@@ -461,6 +490,26 @@ class _TasbeehScreenState extends State<TasbeehScreen>
     super.initState();
     _maxStreakDays =
         widget.habits.fold<int>(0, (m, h) => max(m, h.getMaximumStreak()));
+    final run = widget.tasbih;
+    if (run != null) {
+      final phrases = switch (run.phrase) {
+        'subhanallahBihamdih' => const [_dKalimatan1],
+        'istighfar' => const [_dIstighfar],
+        _ => const [_dSubhanallah, _dAlhamdulillah, _dAllahuAkbar],
+      };
+      _preset = _TasbeehPreset(
+        id: 'azkar',
+        titleKey: (_) => run.title,
+        steps: [
+          for (var i = 0; i < run.counts.length; i++)
+            _PresetStep(phrases[i], run.counts[i])
+        ],
+      );
+      // Not the preset's total: that is null for a single phrase.
+      _goal = run.counts.fold<int>(0, (sum, count) => sum + count);
+      _count = run.said;
+      _phraseSeq = run.said;
+    }
     _queue = List.generate(_kLevels.length, (_) => _nextBead());
     _sparkController = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 1200));
@@ -479,6 +528,17 @@ class _TasbeehScreenState extends State<TasbeehScreen>
     final presetId = results[1] as String?;
     final colorId = results[2] as String?;
     final patternId = results[3] as String?;
+    // The book's tasbih brings its own phrases and goal; only the look is saved.
+    if (widget.tasbih != null) {
+      setState(() {
+        if (colorId != null) {
+          _theme = _kBeadThemes.firstWhere((t) => t.id == colorId,
+              orElse: () => _kBeadThemes.first);
+        }
+        if (patternId != null) _patternId = patternId;
+      });
+      return;
+    }
     setState(() {
       if (goal != null) _goal = goal == -1 ? null : goal;
       if (presetId != null) {
@@ -590,13 +650,24 @@ class _TasbeehScreenState extends State<TasbeehScreen>
   void _onPanEnd(DragEndDetails d) {
     final dist = _dragDelta.distance;
     setState(() => _dragging = false);
-    if (dist > _kThreshold) {
+    final finished = widget.tasbih != null && _count >= _goal!;
+    if (dist > _kThreshold && !finished) {
       final dir = Offset(_dragDelta.dx / dist, _dragDelta.dy / dist);
       _vibrate(20);
       final before = _count;
       setState(() => _count += 1);
       _advance(dir);
-      if (_goal != null && before < _goal! && _count >= _goal!) _celebrate();
+      if (_goal != null && before < _goal! && _count >= _goal!) {
+        _celebrate();
+        if (widget.tasbih != null) {
+          // Back to the book once the last bead has landed.
+          Future.delayed(const Duration(milliseconds: 900), () {
+            if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+              Navigator.of(context).pop(_count);
+            }
+          });
+        }
+      }
     }
     setState(() => _dragDelta = Offset.zero);
   }
@@ -664,7 +735,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
     final l10n = AppLocalizations.of(context);
     final mainPhrase = _queue.first.dhikr;
 
-    return Scaffold(
+    final scaffold = Scaffold(
       backgroundColor: const Color(0xFF02050C),
       body: Container(
         decoration: const BoxDecoration(
@@ -706,14 +777,22 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                           bottom: 70,
                           child: Column(
                             children: [
-                              Text(
-                                '${mainPhrase.display(_languageCode(l10n))} — ${mainPhrase.en}',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                    fontSize: 13,
-                                    color: Color(0xFFB9D8EE),
-                                    letterSpacing: .2),
-                              ),
+                              for (final line in [
+                                mainPhrase.transliteration(_languageCode(l10n)),
+                                mainPhrase.meaning(_languageCode(l10n)),
+                              ].whereType<String>())
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(24, 4, 24, 0),
+                                  child: Text(
+                                    line,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                        fontSize: 13,
+                                        color: Color(0xFFB9D8EE),
+                                        letterSpacing: .2),
+                                  ),
+                                ),
                             ],
                           ),
                         ),
@@ -739,6 +818,31 @@ class _TasbeehScreenState extends State<TasbeehScreen>
         ),
       ),
     );
+    if (widget.tasbih == null) return scaffold;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) Navigator.of(context).pop(_count);
+      },
+      child: scaffold,
+    );
+  }
+
+  Future<void> _openAfterPrayerAzkar() async {
+    final chapter =
+        (await loadAzkar()).firstWhere((c) => c.id == 'afterPrayer');
+    // What was already said on the beads counts in the book too.
+    final step = azkarSteps(chapter.items).firstWhere((s) => s.length > 1);
+    if (_count > 0) {
+      final now = DateTime.now();
+      final counts = await AzkarStore.counts(chapter, now);
+      spreadCount(counts, step, chapter.items, _count);
+      await AzkarStore.saveCounts(chapter, counts, now);
+    }
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) =>
+            AzkarReaderScreen(chapter: chapter, habits: widget.habits)));
   }
 
   Widget _buildHeader(BuildContext context, AppLocalizations l10n) {
@@ -756,7 +860,8 @@ class _TasbeehScreenState extends State<TasbeehScreen>
               children: [
                 IconButton(
                   icon: const Icon(Icons.arrow_back, color: Colors.white),
-                  onPressed: () => Navigator.of(context).pop(),
+                  onPressed: () => Navigator.of(context)
+                      .pop(widget.tasbih == null ? null : _count),
                 ),
                 Expanded(
                   child: Text(
@@ -785,7 +890,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                               : _theme.accent),
                         ),
                       ),
-                      Text('$_count',
+                      Text(localizeDigits(context, '$_count'),
                           style: const TextStyle(
                               color: Colors.white,
                               fontSize: 13,
@@ -804,7 +909,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                   Expanded(
                     child: InkWell(
                       borderRadius: BorderRadius.circular(999),
-                      onTap: _showPresetPicker,
+                      onTap: widget.tasbih == null ? _showPresetPicker : null,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 14, vertical: 8),
@@ -816,9 +921,11 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.swap_horiz_rounded,
-                                size: 16, color: Color(0xFF9FC3DE)),
-                            const SizedBox(width: 6),
+                            if (widget.tasbih == null) ...[
+                              const Icon(Icons.swap_horiz_rounded,
+                                  size: 16, color: Color(0xFF9FC3DE)),
+                              const SizedBox(width: 6),
+                            ],
                             Flexible(
                               child: Text(
                                 _preset.title(l10n),
@@ -855,10 +962,13 @@ class _TasbeehScreenState extends State<TasbeehScreen>
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Row(
                 children: [
-                  ...[33, 100, 1000, null].map((g) => Padding(
+                  ...[
+                    if (widget.tasbih == null) ...[33, 100, 1000, null]
+                  ].map((g) => Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: _GoalChip(
-                          label: g == null ? '∞' : '$g',
+                          label:
+                              g == null ? '∞' : localizeDigits(context, '$g'),
                           selected: _goal == g,
                           accent: _theme.accent,
                           onTap: () => _setGoal(g),
@@ -881,6 +991,13 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                 ],
               ),
             ),
+            if (_preset.id == 'afterPrayer')
+              TextButton(
+                onPressed: _openAfterPrayerAzkar,
+                style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF9FC3DE)),
+                child: Text(l10n.azkarAllAfterPrayer),
+              ),
           ],
         ),
       ),
@@ -954,23 +1071,12 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                 duration: isLeaving
                     ? const Duration(milliseconds: 400)
                     : const Duration(milliseconds: 500),
-                // RepaintBoundary around the bead's full visual content
-                // (gradient, AO, glow, specular highlights, pattern, text)
-                // so Flutter rasterizes it once into its own layer. Without
-                // this, every frame of the position/scale/opacity/blur
-                // animations above was forcing a full repaint of every
-                // gradient and box-shadow on every visible bead — this was
-                // the real remaining cost after caching just the pattern
-                // geometry; the cached layer now gets cheaply transformed
-                // and blurred instead of redrawn from scratch each frame.
-                child: _maybeBlur(
-                  level.blur,
-                  RepaintBoundary(
-                    child: _Bead3D(
-                      arabic: phrase.ar,
-                      theme: _theme,
-                      patternId: _patternId,
-                    ),
+                child: RepaintBoundary(
+                  child: _Bead3D(
+                    arabic: phrase.ar,
+                    theme: _theme,
+                    patternId: _patternId,
+                    blur: level.blur,
                   ),
                 ),
               ),
@@ -978,6 +1084,19 @@ class _TasbeehScreenState extends State<TasbeehScreen>
           ),
         ),
       );
+    }
+
+    // Ready before they are needed, so a phrase new to the queue never shows
+    // up as a plain circle.
+    for (final step in _preset.steps) {
+      for (final level in _kLevels) {
+        _BeadArt.load(_BeadLook.of(context,
+            text: step.dhikr.ar,
+            theme: _theme,
+            patternId: _patternId,
+            size: beadSize,
+            blur: level.blur));
+      }
     }
 
     return Stack(
@@ -996,14 +1115,6 @@ class _TasbeehScreenState extends State<TasbeehScreen>
           ),
         ),
       ],
-    );
-  }
-
-  Widget _maybeBlur(double sigma, Widget child) {
-    if (sigma <= 0) return child;
-    return ImageFiltered(
-      imageFilter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-      child: child,
     );
   }
 
@@ -1029,47 +1140,11 @@ class _TasbeehScreenState extends State<TasbeehScreen>
           child: Stack(
             alignment: Alignment.center,
             children: [
-              AnimatedBuilder(
-                animation: _sparkController,
-                builder: (context, _) {
-                  final t = _sparkController.value;
-                  return Stack(
-                    children: [
-                      for (int i = 0; i < _sparkTargets.length; i++)
-                        Builder(builder: (context) {
-                          final target = _sparkTargets[i];
-                          final eased = Curves.easeOutCubic.transform(t);
-                          final pos = target * eased;
-                          final fade = (1 - t).clamp(0.0, 1.0);
-                          return Positioned(
-                            left: MediaQuery.of(context).size.width / 2 +
-                                pos.dx -
-                                3,
-                            top: MediaQuery.of(context).size.height / 2 +
-                                pos.dy -
-                                3,
-                            child: Opacity(
-                              opacity: fade,
-                              child: Container(
-                                width: 5,
-                                height: 5,
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Color(0xFFFBD38D),
-                                  boxShadow: [
-                                    BoxShadow(
-                                        color: Color(0x99F6C453),
-                                        blurRadius: 8,
-                                        spreadRadius: 2),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        }),
-                    ],
-                  );
-                },
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _SparksPainter(_sparkController, _sparkTargets,
+                      MediaQuery.sizeOf(context).center(Offset.zero)),
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 36),
@@ -1267,17 +1342,189 @@ class _BeadSprite {
   }
 }
 
+class _SparksPainter extends CustomPainter {
+  final Animation<double> progress;
+  final List<Offset> targets;
+  final Offset center;
+
+  _SparksPainter(this.progress, this.targets, this.center)
+      : super(repaint: progress);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final t = progress.value;
+    final eased = Curves.easeOutCubic.transform(t);
+    final fade = (1 - t).clamp(0.0, 1.0);
+    final glow = Paint()
+      ..color = const Color(0xFFF6C453).withValues(alpha: .6 * fade)
+      ..maskFilter =
+          MaskFilter.blur(BlurStyle.normal, Shadow.convertRadiusToSigma(8));
+    final dot = Paint()
+      ..color = const Color(0xFFFBD38D).withValues(alpha: fade);
+    for (final target in targets) {
+      final at = center + target * eased - const Offset(.5, .5);
+      canvas.drawCircle(at, 4.5, glow);
+      canvas.drawCircle(at, 2.5, dot);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SparksPainter old) => old.targets != targets;
+}
+
+/// Everything that decides how one bead looks on screen.
+class _BeadLook {
+  final String text, patternId;
+  final _BeadTheme theme;
+  final double size, pixelRatio, blur;
+  final TextStyle baseStyle;
+  final TextDirection direction;
+  final TextScaler scaler;
+
+  _BeadLook.of(BuildContext context,
+      {required this.text,
+      required this.theme,
+      required this.patternId,
+      required this.size,
+      required this.blur})
+      : pixelRatio = MediaQuery.devicePixelRatioOf(context),
+        baseStyle = DefaultTextStyle.of(context).style,
+        direction = Directionality.of(context),
+        scaler = MediaQuery.textScalerOf(context);
+
+  /// Shared by the beads that are on screen together.
+  String get group => '$patternId|${theme.id}|$size|$pixelRatio|$scaler';
+  String get key => '$group|$blur|$text';
+}
+
+/// A whole bead, word and blur included, baked into one picture. Moving,
+/// scaling and fading it then costs next to nothing on a weak phone, where
+/// blurring and drawing text again on every frame did not.
+class _BeadArt {
+  static final Map<String, ui.Image> _ready = {};
+  static final Map<String, Future<ui.Image>> _pending = {};
+  static Future<void> _queue = Future.value();
+  static String _group = '';
+
+  static ui.Image? ready(_BeadLook look) => _ready[look.key];
+
+  static Future<ui.Image> load(_BeadLook look) {
+    // Only one look is kept, so changing it does not pile up pictures.
+    if (look.group != _group) {
+      _group = look.group;
+      _ready.clear();
+      _pending.clear();
+    }
+    return _pending.putIfAbsent(look.key, () {
+      // One at a time: a weak phone stalls if they are all baked at once.
+      final image = _queue.then((_) => _bake(look));
+      _queue = image.then((value) {
+        if (look.group == _group) _ready[look.key] = value;
+      }, onError: (_) {});
+      return image;
+    });
+  }
+
+  static Future<ui.Image> _bake(_BeadLook look) async {
+    final sprite = await _BeadSprite.of(look.patternId, look.theme);
+    final size = look.size;
+    final total = size * _BeadSprite.canvasSize / _BeadSprite.core;
+    // A blurred bead has no fine detail to keep.
+    final ratio = look.pixelRatio * (look.blur > 0 ? .5 : 1);
+
+    final recorder = PictureRecorder();
+    final canvas = Canvas(recorder);
+    canvas.scale(ratio);
+    if (look.blur > 0) {
+      canvas.saveLayer(
+          null,
+          Paint()
+            ..imageFilter = ImageFilter.blur(
+                sigmaX: look.blur,
+                sigmaY: look.blur,
+                tileMode: TileMode.decal));
+    }
+    canvas.drawImageRect(
+        sprite,
+        Rect.fromLTWH(0, 0, sprite.width.toDouble(), sprite.height.toDouble()),
+        Rect.fromLTWH(0, 0, total, total),
+        Paint()..filterQuality = FilterQuality.medium);
+    _paintWord(canvas, look, Offset(total / 2, total / 2));
+    if (look.blur > 0) canvas.restore();
+    final picture = recorder.endRecording();
+    final image =
+        await picture.toImage((total * ratio).round(), (total * ratio).round());
+    picture.dispose();
+    return image;
+  }
+
+  static void _paintWord(Canvas canvas, _BeadLook look, Offset center) {
+    final theme = look.theme;
+    // A square inscribed in the circle (side ≈ diameter/√2) so a long phrase
+    // like the Dua of Yunus wraps and, if it's still too tall, is scaled down,
+    // never spilling past the bead's edge.
+    final inscribed = look.size * 0.7;
+    // Embossed: a light highlight above-left and a dark depth shadow
+    // below-right, so the word reads as carved into the bead.
+    final textStyle = TextStyle(
+      fontSize: (inscribed * 0.29).clamp(26.0, 54.0),
+      height: 1.25,
+      fontWeight: FontWeight.w800,
+      color: theme.textColor,
+      shadows: [
+        Shadow(
+            color: Colors.white.withValues(alpha: .55),
+            offset: const Offset(-0.6, -0.6)),
+        Shadow(
+            color: Colors.black.withValues(alpha: .4),
+            offset: const Offset(0.9, 1.2),
+            blurRadius: 1),
+      ],
+    );
+    // A thin outline in the bead's own accent color behind the fill text, so
+    // busy patterns don't swallow the word.
+    final outlineStyle = TextStyle(
+      fontSize: textStyle.fontSize,
+      height: textStyle.height,
+      fontWeight: textStyle.fontWeight,
+      foreground: Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = inscribed * 0.0144
+        ..color = theme.accent.withValues(alpha: .95),
+    );
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    var scaled = false;
+    for (final style in [outlineStyle, textStyle]) {
+      final painter = TextPainter(
+        text: TextSpan(text: look.text, style: look.baseStyle.merge(style)),
+        textAlign: TextAlign.center,
+        textDirection: look.direction,
+        textScaler: look.scaler,
+      )..layout(minWidth: inscribed, maxWidth: inscribed);
+      if (!scaled && painter.height > inscribed) {
+        canvas.scale(inscribed / painter.height);
+      }
+      scaled = true;
+      painter.paint(canvas, Offset(-inscribed / 2, -painter.height / 2));
+      painter.dispose();
+    }
+    canvas.restore();
+  }
+}
+
 class _SpritePainter extends CustomPainter {
   final ui.Image image;
   const _SpritePainter(this.image);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final scale = size.width / _BeadSprite.core;
+    // The picture includes the padding for the glow around the circle.
+    final extent = size.width * _BeadSprite.canvasSize / _BeadSprite.core;
     final dst = Rect.fromCenter(
       center: size.center(Offset.zero),
-      width: image.width * scale,
-      height: image.height * scale,
+      width: extent,
+      height: extent,
     );
     final src =
         Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble());
@@ -1309,115 +1556,53 @@ class _FallbackCirclePainter extends CustomPainter {
       oldDelegate.theme != theme;
 }
 
-class _Bead3D extends StatelessWidget {
+class _Bead3D extends StatefulWidget {
   final String arabic;
   final _BeadTheme theme;
   final String patternId;
+  final double blur;
   const _Bead3D(
-      {required this.arabic, required this.theme, required this.patternId});
+      {required this.arabic,
+      required this.theme,
+      required this.patternId,
+      required this.blur});
+
+  @override
+  State<_Bead3D> createState() => _Bead3DState();
+}
+
+class _Bead3DState extends State<_Bead3D> {
+  // Kept on screen while the next picture (a new blur, say) is baking.
+  ui.Image? _shown;
+  String? _wanted;
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      // The sprite's glow/contact-shadow bleed past this box on purpose
-      // (padded into the baked image), same as the BoxShadow it replaces
-      // did — don't let the Stack's own clip cut that off.
-      clipBehavior: Clip.none,
-      children: [
-        Positioned.fill(
-          // The bake is async now (see _BeadSprite.of), so there's a
-          // brief gap — once per pattern+theme, ever — before the real
-          // sprite is ready. A flat themed circle in the meantime beats
-          // either a blank frame or blocking the UI thread to avoid one.
-          child: FutureBuilder<ui.Image>(
-            future: _BeadSprite.of(patternId, theme),
-            builder: (context, snapshot) {
-              final image = snapshot.data;
-              return CustomPaint(
-                painter: image != null
-                    ? _SpritePainter(image)
-                    : _FallbackCirclePainter(theme),
-              );
-            },
-          ),
-        ),
-        Positioned.fill(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              // A square inscribed in the circle (side ≈ diameter/√2) so a
-              // long phrase like the Dua of Yunus wraps and, if it's still
-              // too tall, gets scaled down by FittedBox — never spilling
-              // past the bead's edge — while short phrases stay full size.
-              final inscribed = constraints.maxWidth * 0.7;
-              // An embossed look: a light highlight above-left and a dark
-              // depth shadow below-right, so the word reads as carved into
-              // the bead rather than painted flat on top of it — works
-              // across every pattern without needing a fixed outline hue.
-              // Scales with the bead's own (responsive) size instead of a
-              // flat constant, so the word is as large as the bead allows
-              // — FittedBox's scaleDown still catches anything that still
-              // doesn't fit (the Dua of Yunus, say) without this growing
-              // unbounded.
-              final fontSize = (inscribed * 0.29).clamp(26.0, 54.0);
-              final textStyle = TextStyle(
-                fontSize: fontSize,
-                height: 1.25,
-                fontWeight: FontWeight.w800,
-                color: theme.textColor,
-                shadows: [
-                  Shadow(
-                      color: Colors.white.withValues(alpha: .55),
-                      offset: const Offset(-0.6, -0.6)),
-                  Shadow(
-                      color: Colors.black.withValues(alpha: .4),
-                      offset: const Offset(0.9, 1.2),
-                      blurRadius: 1),
-                ],
-              );
-              // A thin outline in the bead's own accent color (already
-              // tuned per-theme to read well against that gradient) behind
-              // the fill text, so busy patterns don't swallow the word —
-              // matches the bead instead of a fixed color that clashed on
-              // some themes (gold on purple, for instance).
-              final outlineStyle = textStyle.copyWith(
-                color: null,
-                shadows: null,
-                foreground: Paint()
-                  ..style = PaintingStyle.stroke
-                  ..strokeWidth = inscribed * 0.0144
-                  ..color = theme.accent.withValues(alpha: .95),
-              );
-              return Center(
-                child: SizedBox(
-                  width: inscribed,
-                  height: inscribed,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: SizedBox(
-                      width: inscribed,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Text(
-                            arabic,
-                            textAlign: TextAlign.center,
-                            style: outlineStyle,
-                          ),
-                          Text(
-                            arabic,
-                            textAlign: TextAlign.center,
-                            style: textStyle,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final look = _BeadLook.of(context,
+            text: widget.arabic,
+            theme: widget.theme,
+            patternId: widget.patternId,
+            size: constraints.maxWidth,
+            blur: widget.blur);
+        final ready = _BeadArt.ready(look);
+        if (ready != null) {
+          _shown = ready;
+        } else if (_wanted != look.key) {
+          _wanted = look.key;
+          _BeadArt.load(look).then((_) {
+            if (mounted) setState(() => _wanted = null);
+          });
+        }
+        final image = _shown;
+        return CustomPaint(
+          size: Size.square(constraints.maxWidth),
+          painter: image != null
+              ? _SpritePainter(image)
+              : _FallbackCirclePainter(widget.theme),
+        );
+      },
     );
   }
 }
@@ -1909,7 +2094,9 @@ class _ColorPickerSheet extends StatelessWidget {
                     ),
                     if (!unlocked) ...[
                       const SizedBox(height: 4),
-                      Text(l10n.tasbeehDaysShort(t.unlockStreakDays),
+                      Text(
+                          localizeDigits(context,
+                              l10n.tasbeehDaysShort(t.unlockStreakDays)),
                           style: const TextStyle(
                               color: _kLockIconColor,
                               fontSize: 10,
@@ -1999,7 +2186,9 @@ class _PatternPickerSheet extends StatelessWidget {
                     ),
                     if (!unlocked) ...[
                       const SizedBox(height: 4),
-                      Text(l10n.tasbeehDaysShort(p.unlockStreakDays),
+                      Text(
+                          localizeDigits(context,
+                              l10n.tasbeehDaysShort(p.unlockStreakDays)),
                           style: const TextStyle(
                               color: _kLockIconColor,
                               fontSize: 10,

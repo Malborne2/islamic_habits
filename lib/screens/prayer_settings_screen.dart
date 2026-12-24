@@ -53,7 +53,29 @@ class PrayerSettingsScreen extends StatefulWidget {
   _PrayerSettingsScreenState createState() => _PrayerSettingsScreenState();
 }
 
-class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
+class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> with WidgetsBindingObserver {
+  // Assumed fine until Android says otherwise, so no warning flashes.
+  bool _notificationsOn = true;
+  bool _exactAlarmsOn = true;
+
+  Future<void> _checkPermissions() async {
+    final on = await NotificationService.notificationsEnabled();
+    final exact = await NotificationService.exactAlarmsAllowed();
+    if (!mounted) return;
+    setState(() {
+      _notificationsOn = on;
+      _exactAlarmsOn = exact;
+    });
+  }
+
+  // Both permissions are granted on system screens outside the app.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    _checkPermissions();
+    NotificationService.schedulePrayerNotifications();
+  }
+
   late String _cityLabel = PrayerSettings.cityName;
   late final _latController =
       TextEditingController(text: PrayerSettings.latitude.toString());
@@ -106,6 +128,8 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _checkPermissions();
     _initialCityLabel = _cityLabel;
     _initialLatText = _latController.text;
     _initialLonText = _lonController.text;
@@ -189,6 +213,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _latController.dispose();
     _lonController.dispose();
     _fajrAdj.dispose();
@@ -316,9 +341,60 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
       isha: int.tryParse(_ishaAdj.text) ?? 0,
     );
     await PrayerSettings.save();
-    await NotificationService.scheduleTodayReminders();
+    await NotificationService.schedulePrayerNotifications();
     if (mounted) WidgetService.update(context);
     if (mounted) _exitNow();
+  }
+
+  Future<void> _changeReminderMinutes(int index, int minutes) async {
+    setState(() {});
+    await PrayerSettings.setReminderMinutes(index, minutes);
+    await NotificationService.schedulePrayerNotifications();
+    await NotificationService.scheduleHabitReminders();
+  }
+
+  // How long after each iqama "did you pray?" is asked.
+  List<Widget> _reminderDelays(AppLocalizations l10n) {
+    final names = [
+      l10n.prayerFajr,
+      l10n.prayerDhuhr,
+      l10n.prayerAsr,
+      l10n.prayerMaghrib,
+      l10n.prayerIsha,
+    ];
+    return [
+      Text(l10n.reminderAfterIqama,
+          style: const TextStyle(fontWeight: FontWeight.bold)),
+      for (var i = 0; i < names.length; i++)
+        Row(children: [
+          Expanded(child: Text(names[i])),
+          IconButton(
+            icon: const Icon(Icons.remove_circle_outline),
+            onPressed: PrayerSettings.reminderMinutes[i] > 0
+                ? () => _changeReminderMinutes(
+                    i, PrayerSettings.reminderMinutes[i] - 5)
+                : null,
+          ),
+          SizedBox(
+            width: 72,
+            child: Text(
+              localizeDigits(
+                  context,
+                  l10n.reminderMinutesShort(
+                      PrayerSettings.reminderMinutes[i])),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.add_circle_outline),
+            onPressed: PrayerSettings.reminderMinutes[i] < 60
+                ? () => _changeReminderMinutes(
+                    i, PrayerSettings.reminderMinutes[i] + 5)
+                : null,
+          ),
+        ]),
+      const SizedBox(height: 8),
+    ];
   }
 
   Future<void> _onRemindersChanged(bool value) async {
@@ -334,9 +410,11 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
       // they're late and digs for the button below.
       await NotificationService.requestExactAlarmPermission();
     }
+    await _checkPermissions();
+    if (!mounted) return;
     setState(() => _remindersEnabled = value);
     await PrayerSettings.setRemindersEnabled(value);
-    await NotificationService.scheduleTodayReminders();
+    await NotificationService.schedulePrayerNotifications();
   }
 
   @override
@@ -364,6 +442,21 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                 value: _remindersEnabled,
                 onChanged: _onRemindersChanged,
               ),
+              if (!_notificationsOn)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.notificationsOffHint,
+                      style: TextStyle(
+                          color: Theme.of(context).colorScheme.error)),
+                  trailing: TextButton(
+                    onPressed: () async {
+                      await NotificationService.turnOnNotifications();
+                      await _checkPermissions();
+                    },
+                    child: Text(l10n.turnOnNotifications),
+                  ),
+                ),
+              if (_remindersEnabled) ..._reminderDelays(l10n),
               TextButton(
                 onPressed: NotificationService.sendTestNotification,
                 child: Text(l10n.sendTestReminder),
@@ -380,11 +473,13 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                     NotificationService.requestIgnoreBatteryOptimizations,
                 child: Text(l10n.batteryOptimizationButton),
               ),
+              if (!_exactAlarmsOn)
               TextButton(
                 onPressed: () async {
                   final granted =
                       await NotificationService.requestExactAlarmPermission();
-                  if (!mounted) return;
+                  await _checkPermissions();
+                  if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text(granted
                           ? l10n.exactAlarmGranted
@@ -422,7 +517,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                           _isTestPlaying = false;
                         });
                         await PrayerSettings.setAdhanVoice(value);
-                        await NotificationService.scheduleTodayReminders();
+                        await NotificationService.schedulePrayerNotifications();
                       },
                     ),
                   ),
@@ -448,7 +543,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                     _isTestPlaying = false;
                   });
                   await PrayerSettings.setAdhanTakbeerOnly(value);
-                  await NotificationService.scheduleTodayReminders();
+                  await NotificationService.schedulePrayerNotifications();
                 },
               ),
               const Divider(),
@@ -484,6 +579,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                 child: Text(
                   '${double.tryParse(_latController.text)?.toStringAsFixed(4) ?? _latController.text}, '
                   '${double.tryParse(_lonController.text)?.toStringAsFixed(4) ?? _lonController.text}',
+                          textDirection: TextDirection.ltr,
                   style: TextStyle(
                       fontSize: 12,
                       color: Theme.of(context)

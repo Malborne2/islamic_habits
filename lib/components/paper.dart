@@ -200,22 +200,27 @@ class _ScrollPainter extends CustomPainter {
   bool shouldRepaint(_ScrollPainter old) => old.colors != colors;
 }
 
-/// A number inside an eight-pointed star.
+/// A number inside an eight-pointed star, solid once [filled].
 class StarBadge extends StatelessWidget {
   final String label;
 
-  const StarBadge(this.label, {super.key});
+  final bool filled;
+
+  const StarBadge(this.label, {super.key, this.filled = false});
 
   @override
   Widget build(BuildContext context) {
     final colors = PaperColors.of(context);
     return CustomPaint(
-      painter: _StarPainter(colors.gold),
+      painter: _StarPainter(colors.gold, filled),
       child: SizedBox.square(
         dimension: 44,
         child: Center(
             child:
-                Text(label, style: TextStyle(color: colors.ink, fontSize: 15))),
+                Text(label,
+                    style: TextStyle(
+                        color: filled ? colors.desk : colors.ink,
+                        fontSize: 15))),
       ),
     );
   }
@@ -224,16 +229,19 @@ class StarBadge extends StatelessWidget {
 class _StarPainter extends CustomPainter {
   final Color color;
 
-  const _StarPainter(this.color);
+  final bool filled;
+
+  const _StarPainter(this.color, this.filled);
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawPath(
       starPath(size.center(Offset.zero), size.width / 2),
       Paint()
-        ..style = PaintingStyle.stroke
+        ..style = filled ? PaintingStyle.fill : PaintingStyle.stroke
         ..strokeWidth = 1.4
         ..color = color);
 
   @override
-  bool shouldRepaint(_StarPainter old) => old.color != color;
+  bool shouldRepaint(_StarPainter old) =>
+      old.color != color || old.filled != filled;
 }

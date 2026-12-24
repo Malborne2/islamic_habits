@@ -57,19 +57,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get azkarWake => '起床時';
 
   @override
-  String get azkarOfferTitle => 'アズカールの習慣';
-
-  @override
-  String get azkarOfferBody =>
-      '朝と夕方のアズカールを毎日の習慣に追加しますか？読み終えると自動でチェックされ、ファジュルとアスルの後に通知します。';
-
-  @override
-  String get azkarOfferAdd => '追加';
-
-  @override
-  String get azkarOfferLater => '今はしない';
-
-  @override
   String get azkarAddHabit => '毎日の習慣に追加';
 
   @override
@@ -346,7 +333,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get prayerRemindersLabel => '礼拝リマインダー';
 
   @override
-  String get prayerRemindersSubtitle => '各礼拝の30分後に、礼拝をしたか確認します';
+  String get prayerRemindersSubtitle => '各イカーマの少し後に、礼拝をしたか確認します';
+
+  @override
+  String get reminderAfterIqama => 'イカーマ後の確認時間';
+
+  @override
+  String get azkarCountOnBeads => '数珠で数える';
+
+  @override
+  String get azkarAllAfterPrayer => '礼拝後のアズカールをすべて見る';
+
+  @override
+  String reminderMinutesShort(int count) {
+    return '$count分';
+  }
 
   @override
   String get sendTestReminder => '今すぐテスト通知を送信';
@@ -893,4 +894,66 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get iqamaMinutesTitle => 'アザーンからイカーマまでの分数';
+
+  @override
+  String get channelPrayerReminders => '礼拝リマインダー';
+
+  @override
+  String get channelPrayerRemindersDescription => '礼拝したかを尋ね、記録できるようにします';
+
+  @override
+  String get channelAdhan => 'アザーン';
+
+  @override
+  String get channelAdhanDescription => '礼拝の時刻にアザーンを流します';
+
+  @override
+  String get channelHabitReminders => '習慣リマインダー';
+
+  @override
+  String get channelHabitRemindersDescription => '習慣のリマインダー';
+
+  @override
+  String get notificationsOffHint => '通知がオフのため、何も届きません。';
+
+  @override
+  String get turnOnNotifications => 'オンにする';
+
+  @override
+  String get habitFasting => '断食';
+
+  @override
+  String get fastingDaysTitle => '断食の日';
+
+  @override
+  String get fastMonThu => '月曜日と木曜日';
+
+  @override
+  String get fastWhiteDays => '白い日（13・14・15日）';
+
+  @override
+  String get fastTasuaAshura => 'タースーアーとアーシューラー';
+
+  @override
+  String get fastArafah => 'アラファの日';
+
+  @override
+  String get fastWhiteDay => '白い日';
+
+  @override
+  String get fastTasua => 'タースーアー';
+
+  @override
+  String get fastAshura => 'アーシューラー';
+
+  @override
+  String get notificationFastingTitle => '明日は断食の日です';
+
+  @override
+  String notificationFastingBody(String reason, String time) {
+    return '$reason。スフールは$timeまでです。';
+  }
+
+  @override
+  String get settingsHijriAdjustment => 'ヒジュラ暦の日付調整';
 }

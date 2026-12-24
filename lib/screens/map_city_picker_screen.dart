@@ -100,6 +100,7 @@ class _MapCityPickerScreenState extends State<MapCityPickerScreen> {
                         child: Text(
                           '${_picked.latitude.toStringAsFixed(4)}, '
                           '${_picked.longitude.toStringAsFixed(4)}',
+                          textDirection: TextDirection.ltr,
                           style: const TextStyle(
                               fontSize: 13, fontWeight: FontWeight.w600),
                         ),

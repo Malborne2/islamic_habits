@@ -1,3 +1,4 @@
+import 'package:islamic_habits/utility/hijri_names.dart';
 import 'package:flutter/material.dart';
 import 'package:islamic_habits/components/habit_button.dart';
 import 'package:islamic_habits/components/habit_drawer.dart';
@@ -11,6 +12,7 @@ import 'package:islamic_habits/utility/notification_service.dart';
 import 'package:islamic_habits/utility/numeral_settings.dart';
 import 'package:islamic_habits/utility/route_observer.dart';
 import 'package:hijri/hijri_calendar.dart';
+import 'package:islamic_habits/utility/hijri_date.dart';
 import 'package:intl/intl.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 
@@ -145,8 +147,8 @@ class _SeveralHabitsScreenState extends State<SeveralHabitsScreen>
 
   @override
   void initState() {
-    hijriFirstDay = HijriCalendar.fromDate(currentDate);
-    hijriLastDay = HijriCalendar.fromDate(addDays(currentDate, 7));
+    hijriFirstDay = hijriOf(currentDate);
+    hijriLastDay = hijriOf(addDays(currentDate, 7));
     controller = PageController(initialPage: 1);
     _lowerOffset = _currentOffset - 1;
     _upperOffset = _currentOffset + 1;
@@ -182,8 +184,8 @@ class _SeveralHabitsScreenState extends State<SeveralHabitsScreen>
   @override
   void didPopNext() {
     setState(() {
-      hijriFirstDay = HijriCalendar.fromDate(currentDate);
-      hijriLastDay = HijriCalendar.fromDate(addDays(currentDate, 7));
+      hijriFirstDay = hijriOf(currentDate);
+      hijriLastDay = hijriOf(addDays(currentDate, 7));
     });
   }
 
@@ -237,7 +239,7 @@ class _SeveralHabitsScreenState extends State<SeveralHabitsScreen>
                 Padding(
                   padding: const EdgeInsets.only(right: 15, left: 30),
                   child: Text(
-                    '$todayPercentage%',
+                    localizeDigits(context, '$todayPercentage%'),
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
@@ -302,10 +304,10 @@ class _SeveralHabitsScreenState extends State<SeveralHabitsScreen>
                           child: AutoSizeText(
                             localizeDigits(
                                 context,
-                                hijriFirstDay.toFormat("MMMM yyyy") ==
-                                        hijriLastDay.toFormat("MMMM yyyy")
-                                    ? hijriFirstDay.toFormat("MMMM yyyy")
-                                    : '${hijriFirstDay.toFormat("MMMM")} - ${hijriLastDay.toFormat("MMMM yyyy")}'),
+                                formatHijri(hijriFirstDay, "MMMM yyyy", locale) ==
+                                        formatHijri(hijriLastDay, "MMMM yyyy", locale)
+                                    ? formatHijri(hijriFirstDay, "MMMM yyyy", locale)
+                                    : '${formatHijri(hijriFirstDay, "MMMM", locale)} - ${formatHijri(hijriLastDay, "MMMM yyyy", locale)}'),
                             style: const TextStyle(fontSize: 18.0),
                             maxLines: 1,
                           ),
@@ -348,9 +350,9 @@ class _SeveralHabitsScreenState extends State<SeveralHabitsScreen>
                           _currentOffset -= 1;
                         }
 
-                        hijriFirstDay = HijriCalendar.fromDate(currentDate);
+                        hijriFirstDay = hijriOf(currentDate);
                         hijriLastDay =
-                            HijriCalendar.fromDate(addDays(currentDate, 7));
+                            hijriOf(addDays(currentDate, 7));
                       });
                     },
                     controller: controller,

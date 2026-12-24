@@ -10,6 +10,7 @@ import 'package:islamic_habits/screens/prayers_screen.dart';
 import 'package:islamic_habits/screens/settings_screen.dart';
 import 'package:islamic_habits/screens/statistics_screen.dart';
 import 'package:islamic_habits/screens/tasbeeh_screen.dart';
+import 'package:islamic_habits/utility/built_in_habits.dart';
 import 'package:islamic_habits/utility/constants.dart';
 import 'package:islamic_habits/utility/data_access_object.dart';
 import 'package:islamic_habits/utility/habit.dart';
@@ -89,7 +90,7 @@ class HabitDrawer extends StatelessWidget {
                   subtitle: Text(l10n.archivedHabitsHint),
                   onTap: () => Navigator.pop(sheetContext, 'archive'),
                 ),
-                ListTile(
+                if (!isBuiltIn(habit)) ListTile(
                   leading: Icon(Icons.delete_outline,
                       color: theme.colorScheme.error),
                   title: Text(l10n.delete,

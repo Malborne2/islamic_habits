@@ -79,6 +79,15 @@ class PrayerSettings {
   // mosques differ, so the prayer times screen lets the user change them.
   static const kDefaultIqamaMinutes = [25, 20, 20, 10, 20];
   static List<int> iqamaMinutes = List.of(kDefaultIqamaMinutes);
+  // Minutes after each iqama before asking "did you pray?". Maghrib's is
+  // shorter, as is the prayer and its window.
+  static const kDefaultReminderMinutes = [15, 15, 15, 10, 15];
+  static List<int> reminderMinutes = List.of(kDefaultReminderMinutes);
+
+  /// From a prayer's adhan to its "did you pray?" reminder.
+  static Duration reminderDelay(int prayerIndex) => Duration(
+      minutes:
+          iqamaMinutes[prayerIndex] + reminderMinutes[prayerIndex]);
   static String adhanVoiceId = kAdhanVoices.first.id;
   static AdhanVoiceOption get adhanVoice => kAdhanVoices.firstWhere(
       (v) => v.id == adhanVoiceId,
@@ -102,6 +111,7 @@ class PrayerSettings {
   static const _kAdhanVoice = 'AdhanVoice';
   static const _kIqama = 'PrayerIqamaOffsets';
   static const _kAdhanTakbeerOnly = 'AdhanTakbeerOnly';
+  static const _kReminderMinutes = 'PrayerReminderMinutes';
   static const _kAuto = 'PrayerAutoSettings';
   static const _kProfile = 'PrayerProfile';
   static const _kFajrAngle = 'PrayerFajrAngle';
@@ -164,6 +174,14 @@ class PrayerSettings {
       ];
     }
 
+    final delays = prefs.getStringList(_kReminderMinutes);
+    if (delays != null && delays.length == 5) {
+      reminderMinutes = [
+        for (var i = 0; i < 5; i++)
+          int.tryParse(delays[i]) ?? kDefaultReminderMinutes[i]
+      ];
+    }
+
     adhanVoiceId = prefs.getString(_kAdhanVoice) ?? adhanVoiceId;
     adhanTakbeerOnly =
         prefs.getBool(_kAdhanTakbeerOnly) ?? adhanTakbeerOnly;
@@ -181,6 +199,13 @@ class PrayerSettings {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(
         _kIqama, iqamaMinutes.map((m) => '$m').toList());
+  }
+
+  static Future<void> setReminderMinutes(int prayerIndex, int minutes) async {
+    reminderMinutes[prayerIndex] = minutes;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+        _kReminderMinutes, reminderMinutes.map((m) => '$m').toList());
   }
 
   static Future<void> setAdhanVoice(AdhanVoiceOption voice) async {

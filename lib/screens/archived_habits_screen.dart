@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:islamic_habits/l10n/generated/app_localizations.dart';
 import 'package:islamic_habits/screens/habit_detail.dart';
+import 'package:islamic_habits/utility/built_in_habits.dart';
 import 'package:islamic_habits/utility/data_access_object.dart';
 import 'package:islamic_habits/utility/habit.dart';
 import 'package:islamic_habits/utility/habit_icons.dart';
@@ -166,7 +167,7 @@ class _ArchivedHabitsScreenState extends State<ArchivedHabitsScreen> {
                                   title: Text(l10n.unarchive),
                                 ),
                               ),
-                              PopupMenuItem<String>(
+                              if (!isBuiltIn(habit)) PopupMenuItem<String>(
                                 value: 'delete',
                                 child: ListTile(
                                   contentPadding: EdgeInsets.zero,

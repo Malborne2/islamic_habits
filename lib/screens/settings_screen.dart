@@ -6,7 +6,10 @@ import 'package:islamic_habits/screens/prayer_settings_screen.dart';
 import 'package:islamic_habits/utility/bloc/bloc.dart';
 import 'package:islamic_habits/utility/constants.dart';
 import 'package:islamic_habits/utility/habit.dart';
+import 'package:islamic_habits/utility/hijri_date.dart';
+import 'package:islamic_habits/utility/hijri_names.dart';
 import 'package:islamic_habits/utility/language_settings.dart';
+import 'package:islamic_habits/utility/notification_service.dart';
 import 'package:islamic_habits/utility/numeral_settings.dart';
 import 'package:islamic_habits/utility/responsive.dart';
 import 'package:islamic_habits/utility/shared_prefrences_helper.dart';
@@ -41,6 +44,26 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   late int _startOfWeek = kStartOfWeek;
+
+  @override
+  void initState() {
+    super.initState();
+    // The widget's own configure screen may have changed it since startup.
+    WidgetSettings.load().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  Future<void> _onHijriOffsetChanged(int? days) async {
+    if (days == null) return;
+    await saveHijriOffset(days);
+    if (!mounted) return;
+    setState(() {});
+    // The fasting days move with the date.
+    NotificationService.habitDataRevision.value++;
+    WidgetService.update(context);
+    await NotificationService.scheduleHabitReminders();
+  }
 
   Future<void> _onStartOfWeekChanged(int? weekday) async {
     if (weekday == null) return;
@@ -97,6 +120,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
             ListTile(
+              title: Text(l10n.settingsHijriAdjustment),
+              subtitle: Text(localizeDigits(
+                  context,
+                  formatHijri(hijriOf(DateTime.now()), 'd MMMM yyyy',
+                      Localizations.localeOf(context).toString()))),
+              trailing: DropdownButton<int>(
+                value: kHijriOffset,
+                items: [
+                  for (var days = -2; days <= 2; days++)
+                    DropdownMenuItem(
+                      value: days,
+                      child: Text(
+                          localizeDigits(
+                              context, days > 0 ? '+$days' : '$days'),
+                          textDirection: TextDirection.ltr),
+                    ),
+                ],
+                onChanged: _onHijriOffsetChanged,
+              ),
+            ),
+            ListTile(
               title: Text(l10n.settingsLanguage),
               trailing: DropdownButton<String>(
                 value: LanguageSettings.locale?.languageCode ?? 'system',
@@ -116,8 +160,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ? null
                             : Locale(value));
                   });
-                  WidgetsBinding.instance.addPostFrameCallback(
-                      (_) => WidgetService.update(context));
+                  WidgetsBinding.instance.addPostFrameCallback((_) async {
+                    WidgetService.update(context);
+                    // Channel names and pending notifications carry text.
+                    await NotificationService.createChannels();
+                    await NotificationService.schedulePrayerNotifications();
+                    await NotificationService.scheduleHabitReminders();
+                  });
                 },
               ),
             ),
@@ -148,8 +197,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 min: 0,
                 max: 255,
                 divisions: 17,
-                label:
-                    '${(WidgetSettings.backgroundAlpha / 255 * 100).round()}%',
+                label: localizeDigits(context,
+                    '${(WidgetSettings.backgroundAlpha / 255 * 100).round()}%'),
                 onChanged: (value) {
                   setState(() {
                     WidgetSettings.backgroundAlpha = value.round();

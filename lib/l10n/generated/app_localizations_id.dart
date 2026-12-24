@@ -57,19 +57,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get azkarWake => 'Bangun tidur';
 
   @override
-  String get azkarOfferTitle => 'Kebiasaan dzikir';
-
-  @override
-  String get azkarOfferBody =>
-      'Tambahkan dzikir pagi dan petang ke kebiasaan harian? Otomatis tercentang saat selesai dibaca, dengan pengingat setelah Subuh dan Asar.';
-
-  @override
-  String get azkarOfferAdd => 'Tambahkan';
-
-  @override
-  String get azkarOfferLater => 'Nanti saja';
-
-  @override
   String get azkarAddHabit => 'Jadikan kebiasaan harian';
 
   @override
@@ -352,7 +339,21 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get prayerRemindersSubtitle =>
-      '30 menit setelah setiap salat, tanyakan apakah Anda sudah salat';
+      'Tak lama setelah setiap iqamah, tanyakan apakah Anda sudah salat';
+
+  @override
+  String get reminderAfterIqama => 'Tanyakan setelah iqamah';
+
+  @override
+  String get azkarCountOnBeads => 'Hitung dengan tasbih';
+
+  @override
+  String get azkarAllAfterPrayer => 'Semua zikir setelah salat';
+
+  @override
+  String reminderMinutesShort(int count) {
+    return '$count mnt';
+  }
 
   @override
   String get sendTestReminder => 'Kirim pengingat uji coba sekarang';
@@ -918,4 +919,69 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get iqamaMinutesTitle => 'Menit dari azan ke iqamah';
+
+  @override
+  String get channelPrayerReminders => 'Pengingat salat';
+
+  @override
+  String get channelPrayerRemindersDescription =>
+      'Menanyakan apakah Anda sudah salat agar bisa dicatat';
+
+  @override
+  String get channelAdhan => 'Azan';
+
+  @override
+  String get channelAdhanDescription => 'Memutar azan saat waktu salat';
+
+  @override
+  String get channelHabitReminders => 'Pengingat kebiasaan';
+
+  @override
+  String get channelHabitRemindersDescription =>
+      'Pengingat untuk kebiasaan Anda';
+
+  @override
+  String get notificationsOffHint =>
+      'Notifikasi dimatikan, jadi tidak ada yang akan masuk.';
+
+  @override
+  String get turnOnNotifications => 'Aktifkan';
+
+  @override
+  String get habitFasting => 'Puasa';
+
+  @override
+  String get fastingDaysTitle => 'Hari puasa';
+
+  @override
+  String get fastMonThu => 'Senin dan Kamis';
+
+  @override
+  String get fastWhiteDays => 'Ayyamul Bidh (13, 14, 15)';
+
+  @override
+  String get fastTasuaAshura => 'Tasu\'a dan Asyura';
+
+  @override
+  String get fastArafah => 'Hari Arafah';
+
+  @override
+  String get fastWhiteDay => 'Ayyamul Bidh';
+
+  @override
+  String get fastTasua => 'Tasu\'a';
+
+  @override
+  String get fastAshura => 'Asyura';
+
+  @override
+  String get notificationFastingTitle => 'Besok hari puasa';
+
+  @override
+  String notificationFastingBody(String reason, String time) {
+    return '$reason. Sahur berakhir pukul $time.';
+  }
+
+  @override
+  String get settingsHijriAdjustment => 'Penyesuaian tanggal Hijriah';
 }

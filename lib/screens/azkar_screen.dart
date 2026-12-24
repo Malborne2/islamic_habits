@@ -29,7 +29,7 @@ class AzkarScreen extends StatefulWidget {
 }
 
 class _AzkarScreenState extends State<AzkarScreen> {
-  List<(AzkarChapter, int)> _chapters = const [];
+  List<(AzkarChapter, int, int)> _chapters = const [];
 
   @override
   void initState() {
@@ -39,14 +39,15 @@ class _AzkarScreenState extends State<AzkarScreen> {
 
   Future<void> _load() async {
     final now = DateTime.now();
-    final chapters = <(AzkarChapter, int)>[];
+    final chapters = <(AzkarChapter, int, int)>[];
     for (final chapter in await loadAzkar()) {
       final counts = await AzkarStore.counts(chapter, now);
-      var done = 0;
-      for (var i = 0; i < counts.length; i++) {
-        if (counts[i] >= chapter.items[i].count) done++;
-      }
-      chapters.add((chapter, done));
+      final steps = azkarSteps(chapter.items);
+      final done = steps
+          .where((step) =>
+              step.every((i) => counts[i] >= chapter.items[i].count))
+          .length;
+      chapters.add((chapter, done, steps.length));
     }
     if (mounted) setState(() => _chapters = chapters);
   }
@@ -76,14 +77,15 @@ class _AzkarScreenState extends State<AzkarScreen> {
               separatorBuilder: (_, __) =>
                   Divider(color: colors.gold.withValues(alpha: 0.5)),
               itemBuilder: (context, index) {
-                final (chapter, done) = _chapters[index];
+                final (chapter, done, total) = _chapters[index];
                 return ListTile(
                   contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                  leading: StarBadge(localizeDigits(context, '${index + 1}')),
+                  leading: StarBadge(localizeDigits(context, '${index + 1}'),
+                      filled: done == total),
                   title: Text(azkarTitle(context, chapter),
                       style: TextStyle(color: colors.ink, fontSize: 21)),
                   trailing: Text(
-                    localizeDigits(context, '$done / ${chapter.items.length}'),
+                    localizeDigits(context, '$done / $total'),
                     textDirection: TextDirection.ltr,
                     style: TextStyle(color: colors.faded, fontSize: 15),
                   ),

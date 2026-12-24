@@ -1,5 +1,4 @@
-import 'package:islamic_habits/utility/azkar_habits.dart';
-import 'package:islamic_habits/l10n/generated/app_localizations.dart';
+import 'package:islamic_habits/utility/built_in_habits.dart';
 import 'dart:ui';
 
 import 'package:islamic_habits/screens/main_screen.dart';
@@ -7,6 +6,7 @@ import 'package:islamic_habits/screens/onboarding_screen.dart';
 import 'package:islamic_habits/utility/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:islamic_habits/utility/data_access_object.dart';
+import 'package:islamic_habits/utility/hijri_date.dart';
 import 'package:islamic_habits/utility/language_settings.dart';
 import 'package:islamic_habits/utility/notification_service.dart';
 import 'package:islamic_habits/utility/prayer_settings.dart';
@@ -26,28 +26,9 @@ class _LoadingScreenState extends State<LoadingScreen> {
 
   void initializeHabits() async {
     HabitDao dao = HabitDao();
-    bool isEmpty = await dao.isEmpty();
-    if (isEmpty) {
-      islamicHabits = List.generate(
-          6,
-          (i) => Habit(
-              name: i < kPrayersNames.length
-                  ? '${kPrayersNames[i]} Prayer'
-                  : 'Reciting the Quran',
-              color: kHabitColors[i % kHabitColors.length],
-              habitData: {},
-              successValue: i < kPrayersNames.length ? 1 : 5,
-              criteria: Criteria.AT_LEAST,
-              type: i < kPrayersNames.length
-                  ? HabitType.YES_NO
-                  : HabitType.NUMBER));
-      for (Habit habit in islamicHabits) {
-        await dao.addHabit(habit);
-      }
-      islamicHabits.addAll(await addAzkarHabits(kDefaultAzkarSets));
-    } else {
-      islamicHabits = await dao.getActive();
-    }
+    await loadHijriOffset();
+    await ensureBuiltInHabits();
+    islamicHabits = await dao.getActive();
 
     await PrayerSettings.load();
     await WidgetSettings.load();
@@ -81,13 +62,8 @@ class _LoadingScreenState extends State<LoadingScreen> {
       await SharedPreferencesHelper.setOnboardingCompleted(true);
     }
 
-    // New installs already have the habits, so only existing ones are asked.
-    if (await takeAzkarOffer() && mounted && await _offerAzkarHabits()) {
-      islamicHabits.addAll(await addAzkarHabits(kDefaultAzkarSets));
-    }
-
     await NotificationService.requestPermission();
-    await NotificationService.scheduleTodayReminders();
+    await NotificationService.schedulePrayerNotifications();
     await NotificationService.scheduleHabitReminders();
 
     if (!mounted) return;
@@ -105,31 +81,6 @@ class _LoadingScreenState extends State<LoadingScreen> {
     setState(() {
       loading = false;
     });
-  }
-
-  Future<bool> _offerAzkarHabits() async {
-    final added = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        final l10n = AppLocalizations.of(context);
-        return AlertDialog(
-          title: Text(l10n.azkarOfferTitle),
-          content: Text(l10n.azkarOfferBody),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.azkarOfferLater),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l10n.azkarOfferAdd),
-            ),
-          ],
-        );
-      },
-    );
-    return added ?? false;
   }
 
   @override

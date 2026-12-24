@@ -59,7 +59,9 @@ class _HabitIconPickerDialog extends StatelessWidget {
                 final option = kHabitIcons[index];
                 final bool selected = option.icon.codePoint == selectedCodePoint;
                 return Tooltip(
-                  message: option.label,
+                  message: Localizations.localeOf(context).languageCode == 'en'
+                      ? option.label
+                      : '',
                   child: Semantics(
                     button: true,
                     selected: selected,

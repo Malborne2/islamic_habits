@@ -4,7 +4,6 @@ import 'package:islamic_habits/utility/constants.dart';
 import 'package:islamic_habits/utility/data_access_object.dart';
 import 'package:islamic_habits/utility/habit.dart';
 import 'package:islamic_habits/utility/notification_service.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// The azkar sets that can be daily habits, by chapter id. [prayer] is the
 /// prayer (0 = Fajr) the reminder follows; bedtime has none.
@@ -14,10 +13,8 @@ const kAzkarHabits = <String, ({String name, int? prayer, int color})>{
   'sleep': (name: 'Sleep Azkar', prayer: null, color: 8),
 };
 
-/// What new installs get, and existing ones are offered.
+/// The sets everyone gets as habits.
 const kDefaultAzkarSets = ['morning', 'evening'];
-
-const _offeredKey = 'AzkarHabitsOffered';
 
 Habit newAzkarHabit(String set) {
   final spec = kAzkarHabits[set]!;
@@ -50,8 +47,21 @@ Future<List<Habit>> addAzkarHabits(Iterable<String> sets) async {
   return added;
 }
 
+/// Whether [set] has a habit that is in use, not archived.
 Future<bool> hasAzkarHabit(String set) async =>
-    (await HabitDao().getAll()).any((habit) => habit.azkarSet == set);
+    (await HabitDao().getActive()).any((habit) => habit.azkarSet == set);
+
+/// Brings back the archived habit for [set], or makes one. Returns it.
+Future<List<Habit>> useAzkarHabit(String set) async {
+  final dao = HabitDao();
+  for (final habit in await dao.getArchived()) {
+    if (habit.azkarSet != set) continue;
+    habit.archived = false;
+    await dao.updateHabit(habit);
+    return [habit];
+  }
+  return addAzkarHabits([set]);
+}
 
 /// Ticks today's habit for [set], if there is one. [shown] are habit objects
 /// already on screen, which are brought up to date too.
@@ -70,13 +80,4 @@ Future<void> completeAzkarHabit(String set, List<Habit> shown,
     changed = true;
   }
   if (changed) NotificationService.habitDataRevision.value++;
-}
-
-/// Whether to ask an existing user about the azkar habits. Asks only once.
-Future<bool> takeAzkarOffer() async {
-  final prefs = await SharedPreferences.getInstance();
-  if (prefs.getBool(_offeredKey) ?? false) return false;
-  await prefs.setBool(_offeredKey, true);
-  final existing = await HabitDao().getAll();
-  return !existing.any((habit) => habit.azkarSet != null);
 }

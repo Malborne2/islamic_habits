@@ -17,6 +17,8 @@ void main() {
       for (final item in chapter.items) {
         expect(item.arabic, isNotEmpty);
         expect(item.count, greaterThan(0));
+        expect(item.transliteration('en'), isNotEmpty);
+        expect(item.transliteration('ar'), isNull);
       }
     }
   });

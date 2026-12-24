@@ -1,10 +1,13 @@
 import 'dart:async';
 
+import 'package:islamic_habits/utility/hijri_names.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:islamic_habits/components/habit_drawer.dart';
 import 'package:islamic_habits/components/today_overview.dart';
 import 'package:islamic_habits/l10n/generated/app_localizations.dart';
+import 'package:islamic_habits/screens/azkar_reader_screen.dart';
+import 'package:islamic_habits/utility/azkar.dart';
 import 'package:islamic_habits/screens/statistics_screen.dart';
 import 'package:islamic_habits/utility/constants.dart';
 import 'package:islamic_habits/utility/habit_name_localizer.dart';
@@ -17,6 +20,7 @@ import 'package:islamic_habits/utility/habit.dart';
 import 'package:islamic_habits/utility/route_observer.dart';
 import 'package:islamic_habits/utility/widget_service.dart';
 import 'package:hijri/hijri_calendar.dart';
+import 'package:islamic_habits/utility/hijri_date.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 
 class MainScreen extends StatefulWidget {
@@ -28,7 +32,6 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen>
     with RouteAware, WidgetsBindingObserver {
-  late HijriCalendar hijriToday;
   DateTime today = DateTime.now();
   Timer? _countdownTimer;
   late List<Habit> _habits;
@@ -40,8 +43,10 @@ class _MainScreenState extends State<MainScreen>
   void initState() {
     super.initState();
     _habits = widget.islamicHabits;
-    hijriToday = HijriCalendar.fromDate(today);
     NotificationService.habitDataRevision.addListener(_onHabitDataChanged);
+    NotificationService.azkarToOpen.addListener(_openRequestedAzkar);
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _openRequestedAzkar());
     // Ticks the next-prayer countdown and lets it roll over to the
     // following prayer on its own once the current one's time passes.
     _countdownTimer =
@@ -62,9 +67,23 @@ class _MainScreenState extends State<MainScreen>
   void dispose() {
     _countdownTimer?.cancel();
     NotificationService.habitDataRevision.removeListener(_onHabitDataChanged);
+    NotificationService.azkarToOpen.removeListener(_openRequestedAzkar);
     appPageObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  // Goes straight to the book when an azkar reminder is tapped.
+  Future<void> _openRequestedAzkar() async {
+    final set = NotificationService.azkarToOpen.value;
+    if (set == null) return;
+    NotificationService.azkarToOpen.value = null;
+    final chapters = await loadAzkar();
+    if (!mounted) return;
+    Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => AzkarReaderScreen(
+            chapter: chapters.firstWhere((c) => c.id == set),
+            habits: _habits)));
   }
 
   void _onHabitDataChanged() {
@@ -94,7 +113,7 @@ class _MainScreenState extends State<MainScreen>
     });
   }
 
-  // scheduleTodayReminders() only schedules the CURRENT day's remaining
+  // schedulePrayerNotifications() only schedules the CURRENT day's remaining
   // prayers; without this, an app left running overnight (never cold
   // started again) would never get the next day's reminders/Adhan
   // scheduled at all.
@@ -105,10 +124,7 @@ class _MainScreenState extends State<MainScreen>
       if (now.year != today.year ||
           now.month != today.month ||
           now.day != today.day) {
-        setState(() {
-          today = now;
-          hijriToday = HijriCalendar.fromDate(today);
-        });
+        setState(() => today = now);
       }
       _reloadHabits();
       // A Yes/No handled in the background isolate may still be finishing its
@@ -117,7 +133,7 @@ class _MainScreenState extends State<MainScreen>
       Future.delayed(const Duration(milliseconds: 600), () {
         if (mounted) _reloadHabits();
       });
-      NotificationService.scheduleTodayReminders();
+      NotificationService.schedulePrayerNotifications();
       // Habit reminders repeat daily, but rescheduling on resume keeps them
       // correct after a timezone change, a language change (the notification
       // text is localized at schedule time), or a habit edit.
@@ -203,7 +219,7 @@ class _MainScreenState extends State<MainScreen>
                       child: Center(
                         child: AutoSizeText(
                           localizeDigits(context,
-                              hijriToday.toFormat("DDDD, d MMMM yyyy")),
+                              formatHijri(hijriOf(today), "DDDD, d MMMM yyyy", locale)),
                           maxLines: 1,
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
@@ -290,9 +306,11 @@ class _CountdownBadge extends StatelessWidget {
     final clamped = remaining.isNegative ? Duration.zero : remaining;
     final hours = clamped.inHours;
     final minutes = clamped.inMinutes % 60;
-    final text = hours > 0
-        ? l10n.nextPrayerCountdownHm(hours, minutes)
-        : l10n.nextPrayerCountdownM(minutes);
+    final text = localizeDigits(
+        context,
+        hours > 0
+            ? l10n.nextPrayerCountdownHm(hours, minutes)
+            : l10n.nextPrayerCountdownM(minutes));
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(

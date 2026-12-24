@@ -7,16 +7,17 @@ import 'package:flutter/foundation.dart'
     show ValueNotifier, debugPrint, visibleForTesting;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:intl/intl.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:islamic_habits/l10n/generated/app_localizations.dart';
 import 'package:islamic_habits/components/habit_button.dart' show Status;
 import 'package:islamic_habits/utility/constants.dart';
 import 'package:islamic_habits/utility/data_access_object.dart';
+import 'package:islamic_habits/utility/fasting.dart';
 import 'package:islamic_habits/utility/habit.dart';
 import 'package:islamic_habits/utility/habit_name_localizer.dart';
 import 'package:islamic_habits/utility/language_settings.dart';
-import 'package:islamic_habits/utility/prayer_helper.dart';
 import 'package:islamic_habits/utility/prayer_settings.dart';
 
 // dart:developer's log() never reliably reaches adb logcat on this project's
@@ -28,7 +29,6 @@ import 'package:islamic_habits/utility/prayer_settings.dart';
 void _log(String message) => debugPrint('[NotificationService] $message');
 
 const String _kChannelId = 'prayer_reminders';
-const String _kChannelName = 'Prayer reminders';
 const String _kTestReminderPayload = '__test_reminder__';
 // Android remembers a channel's sound by channel ID: deleting the channel and
 // recreating it under the same ID keeps the *old* sound, so a "Takbeer only"
@@ -37,12 +37,10 @@ const String _kTestReminderPayload = '__test_reminder__';
 // deleted, which leaves exactly one "Prayer Adhan" entry in system settings.
 const String _kAdhanChannelPrefix = 'prayer_adhan_';
 const String _kAdhanChannelId = 'prayer_adhan';
-const String _kAdhanChannelName = 'Prayer Adhan';
 const String _kHabitReminderChannelId = 'habit_reminders';
-const String _kHabitReminderChannelName = 'Habit reminders';
 const String _kHabitReminderPayloadPrefix = 'habit_reminder:';
-// Reserved ID range for per-habit reminders. Prayer reminders use 0-4, adhan
-// 10-14 and the Settings test 99, so this cannot collide. Each habit owns
+// Reserved ID range for per-habit reminders. Prayer notifications stay below it
+// (see _kPrayerIdStride), as does the Settings test, 99. Each habit owns
 // _kHabitReminderIdStride consecutive IDs so it can hold one slot per selected
 // weekday or a rolling window of interval occurrences.
 const int _kHabitReminderIdBase = 1000;
@@ -51,6 +49,14 @@ const int _kHabitReminderIdStride = 64;
 // habits that run every N days get their upcoming occurrences as one-shots.
 // The window is refreshed whenever reminders are rescheduled.
 const int _kRepeatingReminderHorizon = 30;
+// Prayer notifications are set up this many days ahead, so they keep coming
+// when the app isn't opened for a while.
+const int _kPrayerScheduleDays = 7;
+// Each calendar day owns a block of IDs: blocks repeat every ten days, which is
+// longer than the window above, so today's ID is the same however long ago it
+// was scheduled. Within a block, reminders are 0-4 and adhans 10-14.
+const int _kPrayerDaySlots = 10;
+const int _kPrayerIdStride = 100;
 const String _kHabitUpdatePortName = 'islamic_habits_habit_updates';
 
 @visibleForTesting
@@ -58,11 +64,14 @@ class HabitReminderOccurrence {
   final int slot;
   final tz.TZDateTime date;
   final DateTimeComponents? repeat;
+  // For the fasting habit: the day of the fast, the one after [date].
+  final DateTime? fastDay;
 
   const HabitReminderOccurrence({
     required this.slot,
     required this.date,
     this.repeat,
+    this.fastDay,
   });
 }
 
@@ -118,7 +127,7 @@ String _localizedPrayerName(AppLocalizations l10n, int index) {
   }
 }
 
-// Reminders fire 30 minutes after each prayer's calculated time, asking
+// Reminders fire shortly after each prayer's iqama, asking
 // whether the prayer was performed; answering Yes/No marks that habit's
 // data for today directly, without opening the app.
 class NotificationService {
@@ -127,6 +136,23 @@ class NotificationService {
   // so a Yes/No tapped on the notification shows up immediately without
   // needing an app restart.
   static final ValueNotifier<int> habitDataRevision = ValueNotifier<int>(0);
+
+  /// The azkar set of a reminder that was tapped, until a screen opens it.
+  static final ValueNotifier<String?> azkarToOpen = ValueNotifier<String?>(null);
+
+  static Future<void> _openFromReminder(String? payload) async {
+    if (payload == null || !payload.startsWith(_kHabitReminderPayloadPrefix)) {
+      return;
+    }
+    final id =
+        int.tryParse(payload.substring(_kHabitReminderPayloadPrefix.length));
+    final habits = await HabitDao().getAll();
+    for (final habit in habits) {
+      if (habit.id == id && habit.azkarSet != null) {
+        azkarToOpen.value = habit.azkarSet;
+      }
+    }
+  }
 
   static ReceivePort? _habitUpdatePort;
   static bool _habitUpdatePortRegistered = false;
@@ -169,6 +195,7 @@ class NotificationService {
   }
 
   static bool _timeZoneReady = false;
+  static Future<void> _sync = Future<void>.value();
 
   static Future<void> _configureTimeZone() async {
     tz.initializeTimeZones();
@@ -214,10 +241,25 @@ class NotificationService {
     );
     final canExact = await _androidPlugin()?.canScheduleExactNotifications();
     _log('canScheduleExactNotifications: $canExact');
+    await createChannels();
+    await _deleteLegacyChannels();
+    // A tap that started the app never reaches the response callback.
+    final launch =
+        await _notificationsPlugin.getNotificationAppLaunchDetails();
+    final response = launch?.notificationResponse;
+    if (launch?.didNotificationLaunchApp == true &&
+        response?.notificationResponseType ==
+            NotificationResponseType.selectedNotification) {
+      await _openFromReminder(response!.payload);
+    }
+  }
+
+  /// Creating a channel again renames it, so this also follows a language
+  /// change.
+  static Future<void> createChannels() async {
     await _createReminderChannel();
     await _createHabitReminderChannel();
     await ensureAdhanChannelMatchesSettings();
-    await _deleteLegacyChannels();
   }
 
   // Normally a channel is only created the first time a notification is
@@ -228,10 +270,11 @@ class NotificationService {
     final plugin = _androidPlugin();
     if (plugin == null) return;
     try {
-      await plugin.createNotificationChannel(const AndroidNotificationChannel(
+      final l10n = await _currentLocalizations();
+      await plugin.createNotificationChannel(AndroidNotificationChannel(
         _kChannelId,
-        _kChannelName,
-        description: 'Reminders to log your prayer habits',
+        l10n.channelPrayerReminders,
+        description: l10n.channelPrayerRemindersDescription,
         importance: Importance.high,
         playSound: false,
         enableVibration: true,
@@ -248,10 +291,11 @@ class NotificationService {
     final plugin = _androidPlugin();
     if (plugin == null) return;
     try {
-      await plugin.createNotificationChannel(const AndroidNotificationChannel(
+      final l10n = await _currentLocalizations();
+      await plugin.createNotificationChannel(AndroidNotificationChannel(
         _kHabitReminderChannelId,
-        _kHabitReminderChannelName,
-        description: 'Daily reminders for your custom habits',
+        l10n.channelHabitReminders,
+        description: l10n.channelHabitRemindersDescription,
         importance: Importance.high,
         playSound: false,
         enableVibration: true,
@@ -282,10 +326,11 @@ class NotificationService {
           await plugin.deleteNotificationChannel(channelId: channel.id);
         }
       }
+      final l10n = await _currentLocalizations();
       await plugin.createNotificationChannel(AndroidNotificationChannel(
         wantedId,
-        _kAdhanChannelName,
-        description: 'Plays the adhan (reciter voice) at prayer time',
+        l10n.channelAdhan,
+        description: l10n.channelAdhanDescription,
         importance: Importance.high,
         sound: RawResourceAndroidNotificationSound(
             _adhanSoundResource(voice, takbeerOnly)),
@@ -371,32 +416,68 @@ class NotificationService {
     return result ?? false;
   }
 
+  static Future<bool> notificationsEnabled() async =>
+      await _androidPlugin()?.areNotificationsEnabled() ?? true;
+
+  static Future<bool> exactAlarmsAllowed() async =>
+      await _androidPlugin()?.canScheduleExactNotifications() ?? true;
+
+  /// Asks for the permission, and opens the app's notification settings when
+  /// Android no longer shows the question.
+  static Future<void> turnOnNotifications() async {
+    if (await requestPermission()) return;
+    await const AndroidIntent(
+      action: 'android.settings.APP_NOTIFICATION_SETTINGS',
+      arguments: {'android.provider.extra.APP_PACKAGE': 'com.islamic.habits'},
+    ).launch();
+  }
+
+  static int _prayerDaySlot(DateTime date) =>
+      DateTime.utc(date.year, date.month, date.day).millisecondsSinceEpoch ~/
+      Duration.millisecondsPerDay %
+      _kPrayerDaySlots;
+
+  @visibleForTesting
+  static int prayerReminderId(DateTime date, int prayer) =>
+      _prayerDaySlot(date) * _kPrayerIdStride + prayer;
+
+  @visibleForTesting
+  static int adhanId(DateTime date, int prayer) =>
+      prayerReminderId(date, 10 + prayer);
+
   // Cancels pending prayer notifications. IDs listed in [preserveIds] are
   // left untouched so a notification that has already been delivered stays
   // visible when the app reschedules (e.g. on resume right after it fired).
   static Future<void> cancelAllPrayerReminders({
     Set<int> preserveIds = const <int>{},
   }) async {
-    for (int i = 0; i < kPrayersNames.length; i++) {
-      if (!preserveIds.contains(i)) {
-        await _notificationsPlugin.cancel(id: i);
-      }
-      if (!preserveIds.contains(10 + i)) {
-        await _notificationsPlugin.cancel(id: 10 + i);
+    final pending = await _notificationsPlugin.pendingNotificationRequests();
+    for (final request in pending) {
+      if (request.id < _kPrayerDaySlots * _kPrayerIdStride &&
+          !preserveIds.contains(request.id)) {
+        await _notificationsPlugin.cancel(id: request.id);
       }
     }
   }
 
-  // Schedules today's remaining prayers. The two notification types are
+  // Schedules the coming days' prayers. The two notification types are
   // independent:
-  //   - Adhan (id 10+i): controlled by the per-prayer bell; only
-  //     PrayerNotifyMode.adhan schedules it, at the prayer time.
-  //   - "Did you pray?" reminder (id i): controlled ONLY by the global
-  //     PrayerSettings.remindersEnabled switch, 30 minutes after every
-  //     prayer, regardless of that prayer's bell mode.
-  // Called whenever the app starts/resumes; there is no background job to
-  // reschedule the next day on its own.
-  static Future<void> scheduleTodayReminders() async {
+  //   - Adhan: controlled by the per-prayer bell; only PrayerNotifyMode.adhan
+  //     schedules it, at the prayer time.
+  //   - "Did you pray?" reminder: controlled ONLY by the global
+  //     PrayerSettings.remindersEnabled switch, reminderDelay after every
+  //     adhan, regardless of that prayer's bell mode.
+  // Called whenever the app starts or resumes and when a setting changes.
+  // Updates run one at a time, like onTodayLogged's.
+  static Future<void> schedulePrayerNotifications() {
+    final run = _sync.then((_) => _schedulePrayerDays());
+    _sync = run.catchError((Object e) {
+      _log('Could not schedule prayer notifications: $e');
+    });
+    return run;
+  }
+
+  static Future<void> _schedulePrayerDays() async {
     // Notifications that are already posted must survive this reschedule.
     // Otherwise opening the app a few seconds after a reminder fires would
     // cancel it (and then skip re-adding it because its time has passed).
@@ -411,114 +492,115 @@ class NotificationService {
     }
     await cancelAllPrayerReminders(preserveIds: activeIds);
 
-    final canExact = await _androidPlugin()?.canScheduleExactNotifications();
-    final scheduleMode = canExact == true
-        ? AndroidScheduleMode.exactAllowWhileIdle
-        : AndroidScheduleMode.inexactAllowWhileIdle;
-    _log('scheduleTodayReminders: canExact=$canExact, using $scheduleMode, '
-        'now=${DateTime.now()}, tz.local=${tz.local.name}');
+    final scheduleMode = await _scheduleMode();
+    final now = DateTime.now();
+    _log('schedulePrayerNotifications: using $scheduleMode, now=$now, '
+        'tz.local=${tz.local.name}');
     if (PrayerSettings.prayerModes.contains(PrayerNotifyMode.adhan)) {
       await ensureAdhanChannelMatchesSettings();
     }
 
     final l10n = await _currentLocalizations();
-    final prayerHelper = PrayerHelper.fromSettings();
-    final prayerTimes = [
-      prayerHelper.getFajr(),
-      prayerHelper.getDhuhr(),
-      prayerHelper.getAsr(),
-      prayerHelper.getMaghrib(),
-      prayerHelper.getIsha(),
-    ];
-    final now = DateTime.now();
+    for (var day = 0; day < _kPrayerScheduleDays; day++) {
+      final date = DateTime(now.year, now.month, now.day + day);
+      final times = _prayerTimesOn(date);
+      // A prayer that is already ticked or answered needs no "did you pray?".
+      final logged = await _prayersLogged(date);
 
-    // A prayer that is already ticked or answered needs no "did you pray?".
-    final logged = await _prayersLoggedToday();
-
-    for (int i = 0; i < prayerTimes.length; i++) {
-      final mode = PrayerSettings.prayerModes[i];
-      // The payload stays the canonical English key so it always matches
-      // the stored habit name, regardless of display language.
-      final habitPrayerName = kPrayersNames[i];
-      final displayName = _localizedPrayerName(l10n, i);
-
-      // Adhan at the prayer time — still driven by the per-prayer bell.
-      if (mode == PrayerNotifyMode.adhan) {
-        if (prayerTimes[i].isBefore(now)) {
-          _log('  [$i] ${kPrayersNames[i]}: adhan time ${prayerTimes[i]} '
-              'already passed, skipped');
-        } else {
-          final voice = PrayerSettings.adhanVoice;
-          final takbeerOnly = PrayerSettings.adhanTakbeerOnly;
+      for (var i = 0; i < times.length; i++) {
+        // Adhan at the prayer time, driven by the per-prayer bell.
+        if (PrayerSettings.prayerModes[i] == PrayerNotifyMode.adhan &&
+            times[i].isAfter(now)) {
           try {
-            await _notificationsPlugin.zonedSchedule(
-              id: 10 + i,
-              title: l10n.notificationPrayerTimeTitle,
-              body: l10n.notificationPrayerTimeBody(displayName),
-              scheduledDate: tz.TZDateTime.from(prayerTimes[i], tz.local),
-              notificationDetails: NotificationDetails(
-                android: AndroidNotificationDetails(
-                  _adhanChannelIdFor(voice, takbeerOnly),
-                  _kAdhanChannelName,
-                  channelDescription: 'Plays the adhan at prayer time',
-                  importance: Importance.high,
-                  priority: Priority.high,
-                  sound: RawResourceAndroidNotificationSound(
-                      _adhanSoundResource(voice, takbeerOnly)),
-                ),
-              ),
-              androidScheduleMode: scheduleMode,
-            );
-            _log('  [$i] ${kPrayersNames[i]}: adhan scheduled for '
-                '${prayerTimes[i]}');
+            await _scheduleAdhan(
+                adhanId(date, i), i, times[i], scheduleMode, l10n);
           } catch (e) {
             // No audio file bundled for this voice (see
-            // android/app/ADHAN_AUDIO_README.md) — skip just this prayer
-            // rather than aborting the rest of the day's reminders.
-            _log('  [$i] ${kPrayersNames[i]}: adhan schedule FAILED: $e');
+            // android/app/ADHAN_AUDIO_README.md): skip just this one rather
+            // than aborting the rest.
+            _log('${kPrayersNames[i]} $date: adhan schedule FAILED: $e');
           }
         }
-      } else if (mode == PrayerNotifyMode.silent) {
-        _log('  [$i] ${kPrayersNames[i]}: silent at prayer time (no adhan)');
-      }
 
-      // 30-minute-later reminder — independent of the per-prayer bell;
-      // gated only by the global "Prayer reminders" switch.
-      if (!PrayerSettings.remindersEnabled) {
-        _log('  [$i] ${kPrayersNames[i]}: reminders disabled, skipped');
-        continue;
+        // "Did you pray?", gated only by the global switch.
+        if (!PrayerSettings.remindersEnabled || logged.contains(i)) continue;
+        final time = times[i].add(PrayerSettings.reminderDelay(i));
+        if (!time.isAfter(now)) continue;
+        await _schedulePrayerReminder(date, i, time, scheduleMode, l10n);
       }
-
-      if (logged.contains(i)) {
-        _log('  [$i] ${kPrayersNames[i]}: already logged, no reminder');
-        continue;
-      }
-
-      final reminderTime = prayerTimes[i].add(const Duration(minutes: 30));
-      if (reminderTime.isBefore(now)) {
-        _log('  [$i] ${kPrayersNames[i]}: reminder time $reminderTime '
-            'already passed, skipped');
-        continue;
-      }
-      await _schedulePrayerReminder(i, reminderTime, scheduleMode, l10n);
-      _log('  [$i] ${kPrayersNames[i]}: reminder scheduled for '
-          '$reminderTime (payload=$habitPrayerName)');
     }
   }
 
-  static Future<void> _schedulePrayerReminder(int i, DateTime time,
+  static List<DateTime> _prayerTimesOn(DateTime date) {
+    final times = PrayerSettings.timesFor(date);
+    return [
+      times.fajr,
+      times.dhuhr,
+      times.asr,
+      times.maghrib,
+      times.isha,
+    ];
+  }
+
+  static Future<void> _scheduleAdhan(int id, int i, DateTime time,
       AndroidScheduleMode scheduleMode, AppLocalizations l10n) async {
-    final displayName = _localizedPrayerName(l10n, i);
+    final voice = PrayerSettings.adhanVoice;
+    final takbeerOnly = PrayerSettings.adhanTakbeerOnly;
     await _notificationsPlugin.zonedSchedule(
-      id: i,
-      title: l10n.notificationReminderTitle,
-      body: l10n.notificationReminderBody(displayName),
+      id: id,
+      title: l10n.notificationPrayerTimeTitle,
+      body: l10n.notificationPrayerTimeBody(_localizedPrayerName(l10n, i)),
       scheduledDate: tz.TZDateTime.from(time, tz.local),
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
+          _adhanChannelIdFor(voice, takbeerOnly),
+          l10n.channelAdhan,
+          channelDescription: l10n.channelAdhanDescription,
+          importance: Importance.high,
+          priority: Priority.high,
+          sound: RawResourceAndroidNotificationSound(
+              _adhanSoundResource(voice, takbeerOnly)),
+        ),
+      ),
+      androidScheduleMode: scheduleMode,
+    );
+  }
+
+  /// The canonical English prayer name, so it matches the stored habit, and
+  /// the day asked about, so a late answer still lands on the right one.
+  @visibleForTesting
+  static String prayerPayload(int prayer, DateTime date) =>
+      '${kPrayersNames[prayer]}|${DateFormat('yyyy-MM-dd').format(date)}';
+
+  @visibleForTesting
+  static ({String prayer, DateTime? date}) parsePrayerPayload(String payload) {
+    final parts = payload.split('|');
+    return (
+      prayer: parts.first,
+      date: parts.length > 1 ? DateTime.tryParse(parts[1]) : null,
+    );
+  }
+
+  static Future<void> _schedulePrayerReminder(DateTime date, int i,
+      DateTime time, AndroidScheduleMode scheduleMode, AppLocalizations l10n) async {
+    final displayName = _localizedPrayerName(l10n, i);
+    await _notificationsPlugin.zonedSchedule(
+      id: prayerReminderId(date, i),
+      title: l10n.notificationReminderTitle,
+      body: l10n.notificationReminderBody(displayName),
+      scheduledDate: tz.TZDateTime.from(time, tz.local),
+      notificationDetails: _prayerReminderDetails(l10n),
+      androidScheduleMode: scheduleMode,
+      payload: prayerPayload(i, date),
+    );
+  }
+
+  static NotificationDetails _prayerReminderDetails(AppLocalizations l10n) =>
+      NotificationDetails(
+        android: AndroidNotificationDetails(
           _kChannelId,
-          _kChannelName,
-          channelDescription: 'Reminders to log your prayer habits',
+          l10n.channelPrayerReminders,
+          channelDescription: l10n.channelPrayerRemindersDescription,
           importance: Importance.high,
           priority: Priority.high,
           // The reminder is vibration-only; adhan mode (when enabled for
@@ -532,21 +614,15 @@ class NotificationService {
                 cancelNotification: true),
           ],
         ),
-      ),
-      androidScheduleMode: scheduleMode,
-      // The canonical English key, so it matches the stored habit name.
-      payload: kPrayersNames[i],
-    );
-  }
+      );
 
-  static Future<Set<int>> _prayersLoggedToday() async {
+  static Future<Set<int>> _prayersLogged(DateTime date) async {
     try {
       final habits = await HabitDao().getActive();
-      final today = DateTime.now();
       return {
         for (var i = 0; i < kPrayersNames.length; i++)
           if (habits.any((h) =>
-              h.name == '${kPrayersNames[i]} Prayer' && h.hasData(today)))
+              h.name == '${kPrayersNames[i]} Prayer' && h.hasData(date)))
             i,
       };
     } catch (e) {
@@ -559,8 +635,6 @@ class NotificationService {
       await _androidPlugin()?.canScheduleExactNotifications() == true
           ? AndroidScheduleMode.exactAllowWhileIdle
           : AndroidScheduleMode.inexactAllowWhileIdle;
-
-  static Future<void> _sync = Future<void>.value();
 
   /// Completes when the reminder updates started by [onTodayLogged] are done.
   static Future<void> get pendingSync => _sync;
@@ -585,22 +659,14 @@ class NotificationService {
     if (i < 0) return;
     final now = DateTime.now();
     if (habit.hasData(now)) {
-      await _notificationsPlugin.cancel(id: i);
+      await _notificationsPlugin.cancel(id: prayerReminderId(now, i));
       return;
     }
     if (!PrayerSettings.remindersEnabled) return;
-    final prayer = PrayerHelper.fromSettings();
-    final time = [
-      prayer.getFajr(),
-      prayer.getDhuhr(),
-      prayer.getAsr(),
-      prayer.getMaghrib(),
-      prayer.getIsha(),
-    ][i]
-        .add(const Duration(minutes: 30));
+    final time = _prayerTimesOn(now)[i].add(PrayerSettings.reminderDelay(i));
     if (time.isBefore(now)) return;
     await _schedulePrayerReminder(
-        i, time, await _scheduleMode(), await _currentLocalizations());
+        now, i, time, await _scheduleMode(), await _currentLocalizations());
   }
 
   static Future<void> _syncHabitReminder(Habit habit) async {
@@ -663,7 +729,9 @@ class NotificationService {
     final hour = minutes ~/ 60;
     final minute = minutes % 60;
     final displayName = localizedHabitNameFromL10n(l10n, habit.name);
-    final actions = habit.type == HabitType.YES_NO
+    final fasts = habit.fastingOptions;
+    // "Yes" would tick today, and the fasting reminder is about tomorrow.
+    final actions = habit.type == HabitType.YES_NO && fasts == null
         ? <AndroidNotificationAction>[
             AndroidNotificationAction('yes', l10n.notificationYes,
                 cancelNotification: true),
@@ -674,8 +742,8 @@ class NotificationService {
     final details = NotificationDetails(
       android: AndroidNotificationDetails(
         _kHabitReminderChannelId,
-        _kHabitReminderChannelName,
-        channelDescription: 'Reminders for your habits',
+        l10n.channelHabitReminders,
+        channelDescription: l10n.channelHabitRemindersDescription,
         importance: Importance.high,
         priority: Priority.high,
         playSound: false,
@@ -685,7 +753,12 @@ class NotificationService {
     );
     final payload = '$_kHabitReminderPayloadPrefix$habitId';
     final doneToday = habit.getStatus(DateTime.now()) == Status.SUCCESS;
-    final occurrences = habit.reminderAfterPrayer != null
+    final occurrences = fasts != null
+        ? fastingReminderOccurrences(habit, now,
+            timeOn: (eve) => habit.reminderAfterPrayer != null
+                ? _timeAfterPrayer(habit, eve)
+                : DateTime(eve.year, eve.month, eve.day, hour, minute))
+        : habit.reminderAfterPrayer != null
         ? prayerReminderOccurrences(habit, now,
             timeOn: (date) => _timeAfterPrayer(habit, date),
             doneToday: doneToday)
@@ -696,8 +769,12 @@ class NotificationService {
       try {
         await plugin.zonedSchedule(
           id: _habitReminderId(habitId, occurrence.slot),
-          title: l10n.notificationHabitReminderTitle,
-          body: l10n.notificationHabitReminderBody(displayName),
+          title: occurrence.fastDay == null
+              ? l10n.notificationHabitReminderTitle
+              : l10n.notificationFastingTitle,
+          body: occurrence.fastDay == null
+              ? l10n.notificationHabitReminderBody(displayName)
+              : _fastingBody(l10n, habit, occurrence.fastDay!),
           scheduledDate: occurrence.date,
           notificationDetails: details,
           androidScheduleMode: scheduleMode,
@@ -724,7 +801,9 @@ class NotificationService {
       times.maghrib,
       times.isha,
     ][i];
-    return adhan.add(Duration(minutes: PrayerSettings.iqamaMinutes[i] + 15));
+    // Five minutes behind "did you pray?", so the two don't arrive together.
+    return adhan.add(
+        PrayerSettings.reminderDelay(i) + const Duration(minutes: 5));
   }
 
   /// Prayer times move daily, so these are single alarms for the coming days,
@@ -745,6 +824,46 @@ class NotificationService {
       final time = tz.TZDateTime.from(timeOn(date), tz.local);
       if (!time.isAfter(now)) continue;
       result.add(HabitReminderOccurrence(slot: result.length, date: time));
+    }
+    return result;
+  }
+
+  static String _fastingBody(
+      AppLocalizations l10n, Habit habit, DateTime day) {
+    final reason = switch (fastingReasons(day, habit.fastingOptions!).first) {
+      FastingReason.whiteDay => l10n.fastWhiteDay,
+      FastingReason.tasua => l10n.fastTasua,
+      FastingReason.ashura => l10n.fastAshura,
+      FastingReason.arafah => l10n.fastArafah,
+      FastingReason.monday ||
+      FastingReason.thursday =>
+        DateFormat.EEEE(l10n.localeName).format(day),
+    };
+    // Suhoor ends at Fajr.
+    final fajr =
+        DateFormat.jm(l10n.localeName).format(PrayerSettings.timesFor(day).fajr);
+    return l10n.notificationFastingBody(reason, fajr);
+  }
+
+  /// One alarm the evening before each coming fast.
+  @visibleForTesting
+  static List<HabitReminderOccurrence> fastingReminderOccurrences(
+    Habit habit,
+    tz.TZDateTime now, {
+    required DateTime Function(DateTime eve) timeOn,
+  }) {
+    final result = <HabitReminderOccurrence>[];
+    // Starting today: a reminder time after midnight can still be ahead.
+    for (var day = 0;
+        result.length < _kRepeatingReminderHorizon && day <= 90;
+        day++) {
+      final fast = DateTime(now.year, now.month, now.day + day);
+      if (!habit.isHabitDay(fast)) continue;
+      final eve = DateTime(fast.year, fast.month, fast.day - 1);
+      final time = tz.TZDateTime.from(timeOn(eve), tz.local);
+      if (!time.isAfter(now)) continue;
+      result.add(HabitReminderOccurrence(
+          slot: result.length, date: time, fastDay: fast));
     }
     return result;
   }
@@ -898,23 +1017,7 @@ class NotificationService {
       id: 99,
       title: l10n.notificationReminderTitle,
       body: l10n.notificationReminderBody(_localizedPrayerName(l10n, 0)),
-      notificationDetails: NotificationDetails(
-        android: AndroidNotificationDetails(
-          _kChannelId,
-          _kChannelName,
-          channelDescription: 'Reminders to log your prayer habits',
-          importance: Importance.high,
-          priority: Priority.high,
-          playSound: false,
-          enableVibration: true,
-          actions: <AndroidNotificationAction>[
-            AndroidNotificationAction('yes', l10n.notificationYes,
-                cancelNotification: true),
-            AndroidNotificationAction('no', l10n.notificationNo,
-                cancelNotification: true),
-          ],
-        ),
-      ),
+      notificationDetails: _prayerReminderDetails(l10n),
       // A distinct payload (not a real prayer name) so _applyResponse
       // dismisses this like any other reminder but never writes to a
       // habit — this button is just for checking that notifications/
@@ -957,6 +1060,11 @@ void _handleBackgroundResponse(NotificationResponse response) {
 }
 
 void _handleResponse(NotificationResponse response) {
+  if (response.notificationResponseType ==
+      NotificationResponseType.selectedNotification) {
+    NotificationService._openFromReminder(response.payload);
+    return;
+  }
   _applyResponse(response);
 }
 
@@ -1072,7 +1180,9 @@ Future<bool> _recordHabitReminderResponse(int habitId, String actionId) async {
   return true;
 }
 
-Future<bool> _recordHabitResponse(String prayerName, String actionId) async {
+Future<bool> _recordHabitResponse(String payload, String actionId) async {
+  final (:prayer, :date) = NotificationService.parsePrayerPayload(payload);
+  final prayerName = prayer;
   final dao = HabitDao();
   final habits = await dao.getAll();
   final habitName = '$prayerName Prayer';
@@ -1087,7 +1197,7 @@ Future<bool> _recordHabitResponse(String prayerName, String actionId) async {
     _log('No habit named "$habitName" found — response not recorded');
     return false;
   }
-  habit.setHabitDataValue(DateTime.now(), actionId == 'yes' ? 1 : 0);
+  habit.setHabitDataValue(date ?? DateTime.now(), actionId == 'yes' ? 1 : 0);
   // setHabitDataValue only mutates this in-memory Habit; without this it
   // was silently lost — nothing ever wrote the Yes/No answer back to the
   // database, so the habit's data never actually changed.

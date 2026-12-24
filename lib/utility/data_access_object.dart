@@ -1,5 +1,6 @@
 import 'package:sembast/sembast.dart';
 import 'package:islamic_habits/utility/app_database.dart';
+import 'package:islamic_habits/utility/built_in_habits.dart';
 import 'package:islamic_habits/utility/habit.dart';
 
 class HabitDao {
@@ -32,11 +33,18 @@ class HabitDao {
   }
 
   Future deleteHabit(Habit habit) async {
+    // Built-in habits can only be archived.
+    if (isBuiltIn(habit)) return;
     final finder = Finder(filter: Filter.byKey(habit.id));
     await _habitStore.delete(
       await _db,
       finder: finder,
     );
+  }
+
+  // Deletes even a built-in habit, to merge two copies of one.
+  Future<void> remove(Habit habit) async {
+    await _habitStore.record(habit.id!).delete(await _db);
   }
 
   Future clear() async {

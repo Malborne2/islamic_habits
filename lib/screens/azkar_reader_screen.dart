@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:islamic_habits/components/paper.dart';
 import 'package:islamic_habits/l10n/generated/app_localizations.dart';
 import 'package:islamic_habits/screens/azkar_screen.dart';
+import 'package:islamic_habits/screens/tasbeeh_screen.dart';
 import 'package:islamic_habits/utility/azkar.dart';
 import 'package:islamic_habits/utility/azkar_habits.dart';
 import 'package:islamic_habits/utility/habit.dart';
@@ -31,6 +32,13 @@ class _AzkarReaderScreenState extends State<AzkarReaderScreen> {
   bool _canAddHabit = false;
 
   List<Dhikr> get _items => widget.chapter.items;
+  late final List<List<int>> _steps = azkarSteps(_items);
+
+  bool _isDone(int item) => _counts[item] >= _items[item].count;
+
+  /// The item being counted on a page: its first unfinished one.
+  int _current(int page) => _steps[page]
+      .firstWhere((i) => !_isDone(i), orElse: () => _steps[page].last);
 
   @override
   void initState() {
@@ -43,14 +51,18 @@ class _AzkarReaderScreenState extends State<AzkarReaderScreen> {
     }
     AzkarStore.counts(widget.chapter, DateTime.now()).then((counts) {
       if (!mounted) return;
-      // Carry on from the first one still unfinished.
+      _counts = counts;
+      // The after-prayer set is said after every prayer, so a finished one
+      // starts over.
+      if (widget.chapter.id == 'afterPrayer' && _finished) {
+        _counts.fillRange(0, _counts.length, 0);
+      }
+      // Carry on from the first page still unfinished.
       var first = 0;
-      while (
-          first < counts.length - 1 && counts[first] >= _items[first].count) {
+      while (first < _steps.length - 1 && _steps[first].every(_isDone)) {
         first++;
       }
       setState(() {
-        _counts = counts;
         _page = first;
         _pages = PageController(initialPage: first);
       });
@@ -71,34 +83,54 @@ class _AzkarReaderScreenState extends State<AzkarReaderScreen> {
 
   Future<void> _count() async {
     final page = _page;
-    if (_counts[page] >= _items[page].count) return;
-    setState(() => _counts[page]++);
+    final item = _current(page);
+    if (_isDone(item)) return;
+    setState(() => _counts[item]++);
     _save();
-    if (_counts[page] < _items[page].count) {
+    if (!_isDone(item)) {
       HapticFeedback.selectionClick();
       return;
     }
     HapticFeedback.mediumImpact();
+    if (_steps[page].every(_isDone)) await _finishPage(page);
+  }
+
+  Future<void> _finishPage(int page) async {
     if (_finished) {
       await completeAzkarHabit(widget.chapter.id, widget.habits);
     }
     // A moment to see the ring close before the page turns.
     await Future<void>.delayed(const Duration(milliseconds: 250));
-    if (mounted && _page == page && page + 1 < _items.length) _go(page + 1);
+    if (mounted && _page == page && page + 1 < _steps.length) _go(page + 1);
   }
 
-  bool get _finished {
-    for (var i = 0; i < _items.length; i++) {
-      if (_counts[i] < _items[i].count) return false;
-    }
-    return true;
+  Future<void> _useBeads(int page) async {
+    final step = _steps[page];
+    final counts = [for (final i in step) _items[i].count];
+    var said = step.fold(0, (sum, i) => sum + _counts[i]);
+    // Coming back to a finished tasbih starts it again.
+    if (said >= counts.fold(0, (sum, count) => sum + count)) said = 0;
+    final result = await Navigator.of(context).push<int>(MaterialPageRoute(
+        builder: (_) => TasbeehScreen(
+            habits: widget.habits,
+            tasbih: TasbihRun(
+                title: azkarTitle(context, widget.chapter),
+                counts: counts,
+                said: said,
+                phrase: _items[step.first].beads))));
+    if (result == null || !mounted) return;
+    setState(() => spreadCount(_counts, step, _items, result));
+    _save();
+    if (step.every(_isDone)) await _finishPage(page);
   }
+
+  bool get _finished => List.generate(_items.length, _isDone).every((d) => d);
 
   Future<void> _addHabit() async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _canAddHabit = false);
-    widget.habits.addAll(await addAzkarHabits([widget.chapter.id]));
+    widget.habits.addAll(await useAzkarHabit(widget.chapter.id));
     if (_pages != null && _finished) {
       await completeAzkarHabit(widget.chapter.id, widget.habits);
     }
@@ -145,26 +177,45 @@ class _AzkarReaderScreenState extends State<AzkarReaderScreen> {
                   Expanded(
                     child: PageView.builder(
                       controller: pages,
-                      itemCount: _items.length,
+                      itemCount: _steps.length,
                       onPageChanged: (page) => setState(() => _page = page),
                       itemBuilder: (context, index) => Padding(
                         padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
                         child: GestureDetector(
                           onTap: _count,
-                          child: ScrollSheet(child: _DhikrPage(_items[index])),
+                          child: ScrollSheet(
+                            child: _steps[index].length == 1
+                                ? _DhikrPage(
+                                    _items[_steps[index].single],
+                                    onBeads:
+                                        _items[_steps[index].single].beads ==
+                                                null
+                                            ? null
+                                            : () => _useBeads(index),
+                                  )
+                                : _TasbihPage(
+                                    items: [
+                                      for (final i in _steps[index]) _items[i]
+                                    ],
+                                    counts: [
+                                      for (final i in _steps[index]) _counts[i]
+                                    ],
+                                    onBeads: () => _useBeads(index),
+                                  ),
+                          ),
                         ),
                       ),
                     ),
                   ),
                   _CounterBar(
-                    said: _counts[_page],
-                    times: _items[_page].count,
+                    said: _counts[_current(_page)],
+                    times: _items[_current(_page)].count,
                     page: _page,
-                    pages: _items.length,
+                    pages: _steps.length,
                     onCount: _count,
                     onPrevious: _page > 0 ? () => _go(_page - 1) : null,
                     onNext:
-                        _page + 1 < _items.length ? () => _go(_page + 1) : null,
+                        _page + 1 < _steps.length ? () => _go(_page + 1) : null,
                   ),
                 ],
               ),
@@ -176,12 +227,15 @@ class _AzkarReaderScreenState extends State<AzkarReaderScreen> {
 class _DhikrPage extends StatelessWidget {
   final Dhikr dhikr;
 
-  const _DhikrPage(this.dhikr);
+  final VoidCallback? onBeads;
+
+  const _DhikrPage(this.dhikr, {this.onBeads});
 
   @override
   Widget build(BuildContext context) {
     final colors = PaperColors.of(context);
     final language = Localizations.localeOf(context).languageCode;
+    final transliteration = dhikr.transliteration(language);
     final translation = dhikr.translation(language);
     final notes = [dhikr.virtue(language), dhikr.source(language)].nonNulls;
 
@@ -200,6 +254,16 @@ class _DhikrPage extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(color: colors.ink, fontSize: 25, height: 2),
               ),
+              if (transliteration != null) ...[
+                const SizedBox(height: 16),
+                Text(transliteration,
+                    textDirection: TextDirection.ltr,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        color: colors.faded,
+                        fontSize: 16,
+                        fontStyle: FontStyle.italic)),
+              ],
               if (translation != null) ...[
                 const SizedBox(height: 16),
                 Text(translation,
@@ -221,10 +285,99 @@ class _DhikrPage extends StatelessWidget {
                           color: colors.faded, fontSize: 13, height: 1.6)),
                 ],
               ],
+              if (onBeads != null) ...[
+                const SizedBox(height: 20),
+                Center(child: _BeadsButton(onBeads!)),
+              ],
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The tasbih phrases together, counted here by tapping or on the beads.
+class _TasbihPage extends StatelessWidget {
+  final List<Dhikr> items;
+  final List<int> counts;
+  final VoidCallback onBeads;
+
+  const _TasbihPage(
+      {required this.items, required this.counts, required this.onBeads});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PaperColors.of(context);
+    final language = Localizations.localeOf(context).languageCode;
+    var current = 0;
+    while (current < items.length - 1 && counts[current] >= items[current].count) {
+      current++;
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < items.length; i++) ...[
+                Text(
+                  items[i].arabic,
+                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      color: i == current ? colors.ink : colors.faded,
+                      fontSize: 25,
+                      height: 2),
+                ),
+                if (items[i].transliteration(language) case final spelled?)
+                  Text(spelled,
+                      textDirection: TextDirection.ltr,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                          color: colors.faded,
+                          fontSize: 14,
+                          fontStyle: FontStyle.italic)),
+                if (items[i].translation(language) case final meaning?)
+                  Text(meaning,
+                      textDirection: TextDirection.ltr,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: colors.faded, fontSize: 14)),
+                Text(
+                  localizeDigits(context, '${counts[i]} / ${items[i].count}'),
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: colors.faded, fontSize: 14),
+                ),
+                const SizedBox(height: 20),
+              ],
+              Center(child: _BeadsButton(onBeads)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BeadsButton extends StatelessWidget {
+  final VoidCallback onPressed;
+
+  const _BeadsButton(this.onPressed);
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PaperColors.of(context);
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: colors.ink,
+        side: BorderSide(color: colors.gold),
+      ),
+      onPressed: onPressed,
+      child: Text(AppLocalizations.of(context).azkarCountOnBeads),
     );
   }
 }
@@ -301,6 +454,12 @@ class _CounterBar extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
+                    // Filled solid once this one has been said in full.
+                    if (said >= times)
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                            shape: BoxShape.circle, color: colors.gold),
+                      ),
                     CircularProgressIndicator(
                       value: said / times,
                       strokeWidth: 5,
@@ -310,7 +469,9 @@ class _CounterBar extends StatelessWidget {
                     Center(
                       child: Text(
                         localizeDigits(context, '$said'),
-                        style: TextStyle(color: colors.ink, fontSize: 30),
+                        style: TextStyle(
+                            color: said >= times ? colors.desk : colors.ink,
+                            fontSize: 30),
                       ),
                     ),
                   ],

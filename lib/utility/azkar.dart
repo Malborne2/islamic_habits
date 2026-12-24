@@ -15,6 +15,17 @@ class Dhikr {
   String get arabic => _data['ar'] as String;
   int get count => _data['count'] as int;
 
+  /// One of the 33 (or 34) phrases said on the beads.
+  bool get isTasbih => count == 33 || count == 34;
+
+  /// The phrase the Tasbeeh beads can count for this one, if any.
+  String? get beads => _data['beads'] as String?;
+
+  /// The Arabic spelled in Latin letters, for readers of other languages.
+  String? transliteration(String language) => language == 'ar'
+      ? null
+      : (_data['tr_$language'] ?? _data['tr']) as String?;
+
   /// The meaning, for readers of other languages. Arabic readers need none.
   String? translation(String language) =>
       language == 'ar' ? null : (_data[language] ?? _data['en']) as String?;
@@ -32,6 +43,29 @@ class AzkarChapter {
   final List<Dhikr> items;
 
   const AzkarChapter(this.id, this.items);
+}
+
+/// The pages of a set, as indexes into its items. The tasbih phrases that
+/// follow one another share a page.
+List<List<int>> azkarSteps(List<Dhikr> items) {
+  final steps = <List<int>>[];
+  for (var i = 0; i < items.length; i++) {
+    if (i > 0 && items[i].isTasbih && items[i - 1].isTasbih) {
+      steps.last.add(i);
+    } else {
+      steps.add([i]);
+    }
+  }
+  return steps;
+}
+
+/// Records [said] repetitions across a page's items, filling each in turn.
+void spreadCount(
+    List<int> counts, List<int> step, List<Dhikr> items, int said) {
+  for (final i in step) {
+    counts[i] = said.clamp(0, items[i].count);
+    said -= counts[i];
+  }
 }
 
 List<AzkarChapter> parseAzkar(String json) => [

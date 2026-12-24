@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:islamic_habits/components/habit_button.dart';
 import 'package:islamic_habits/utility/data_access_object.dart';
+import 'package:islamic_habits/utility/fasting.dart';
 import 'package:islamic_habits/utility/notification_service.dart';
 import 'package:islamic_habits/utility/functions.dart';
 
@@ -45,6 +46,10 @@ class Habit {
   // instead of ringing at reminderMinutes.
   int? reminderAfterPrayer;
 
+  // Set on the fasting habit only: which fasts it covers. Its days then come
+  // from these rather than from habitDays.
+  List<String>? fastingOptions;
+
   // Manual display order, set by "Reorder habits" on the All habits screen.
   // Null means "never reordered", in which case the habit keeps its original
   // creation (database key) order and sorts after explicitly ordered habits.
@@ -68,6 +73,7 @@ class Habit {
     this.sortOrder,
     this.azkarSet,
     this.reminderAfterPrayer,
+    this.fastingOptions,
     DateTime? createdTime,
     Map<String, Map<String, double>>? habitData,
   })  : createdTime = createdTime ?? DateTime.now(),
@@ -114,6 +120,7 @@ class Habit {
       'sortOrder': sortOrder,
       'azkarSet': azkarSet,
       'reminderAfterPrayer': reminderAfterPrayer,
+      'fastingOptions': fastingOptions,
     };
   }
 
@@ -160,6 +167,7 @@ class Habit {
       sortOrder: map['sortOrder'] as int?,
       azkarSet: map['azkarSet'] as String?,
       reminderAfterPrayer: map['reminderAfterPrayer'] as int?,
+      fastingOptions: (map['fastingOptions'] as List?)?.cast<String>(),
     );
   }
 
@@ -339,6 +347,9 @@ class Habit {
   }
 
   bool isHabitDay(DateTime today) {
+    final fasts = fastingOptions;
+    if (fasts != null) return fastingReasons(today, fasts).isNotEmpty;
+
     switch (habitDays) {
       case HabitDays.EVERYDAY:
         return true;

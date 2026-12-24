@@ -8,8 +8,8 @@ import 'package:islamic_habits/utility/day_times.dart';
 // from its timetables and are checked against them in
 // test/timetable_fit_test.dart.
 //
-// The rules are the same everywhere; only the two clock times Fajr is held at
-// around summer differ from city to city.
+// The rules are the same everywhere; the clock times Fajr is held at around
+// summer and the pace of the summer Isha differ from city to city.
 
 class IrnCity {
   final String name;
@@ -22,12 +22,18 @@ class IrnCity {
   /// minutes to add where the ramp starts (spring) and ends (autumn).
   final double springRate, autumnRate;
   final int springOffset, autumnOffset;
+
+  /// Degrees from where the person is to where IRN's timetable fits the sun,
+  /// found by fitting sunrise and sunset over a year.
+  final double latitudeShift, longitudeShift;
   const IrnCity(this.name, this.latitude, this.longitude, this.springFajr,
       this.autumnFajr,
       {required this.springRate,
       required this.autumnRate,
       this.springOffset = 0,
-      this.autumnOffset = 0});
+      this.autumnOffset = 0,
+      this.latitudeShift = 0,
+      this.longitudeShift = 0});
 }
 
 /// The cities checked against IRN's 2027 timetables.
@@ -37,7 +43,12 @@ const irnCities = [
   IrnCity('Bergen', 60.3913, 5.3221, 4 * 60, 3 * 60 + 42,
       springRate: 1.27, autumnRate: 1.33, springOffset: 7, autumnOffset: 0),
   IrnCity('Trondheim', 63.4305, 10.3951, 4 * 60 + 11, 3 * 60 + 40,
-      springRate: 1.57, autumnRate: 1.59, springOffset: 7, autumnOffset: 2),
+      springRate: 1.57,
+      autumnRate: 1.59,
+      springOffset: 7,
+      autumnOffset: 2,
+      latitudeShift: -0.08,
+      longitudeShift: 0.2),
   IrnCity('Stavanger', 58.97, 5.7331, 3 * 60 + 48, 3 * 60 + 33,
       springRate: 1.13, autumnRate: 1.17, springOffset: 4, autumnOffset: 1),
   IrnCity('Kristiansand', 58.1467, 7.9956, 3 * 60 + 27, 3 * 60 + 19,
@@ -108,6 +119,8 @@ final _rampDates = <(double, double, int), (DateTime, DateTime)>{};
 DayTimes irnTimes(IrnCity city, Coordinates at, DateTime day,
     {PrayerAdjustments? adjustments}) {
   final date = DateTime.utc(day.year, day.month, day.day);
+  at = Coordinates(
+      at.latitude + city.latitudeShift, at.longitude + city.longitudeShift);
   final base = _astronomical(at, date);
   Duration minutes(int m) => Duration(minutes: m);
 
@@ -125,8 +138,9 @@ DayTimes irnTimes(IrnCity city, Coordinates at, DateTime day,
       : (city.springFajr, city.autumnFajr);
   final floor = _norwayTime(date, beforeSolstice ? held.$1 : held.$2);
   var fajr = base.fajr;
-  // Only around summer: in March, 16° is naturally this early far north.
-  if (date.month >= 4 && date.month <= 9 && fajr.isBefore(floor)) {
+  // Only around summer: before the clocks go forward, 16° is naturally this
+  // early far north.
+  if (_isSummerTime(date) && date.month <= 9 && fajr.isBefore(floor)) {
     final hourBeforeSunrise = base.sunrise.subtract(minutes(60));
     fajr = hourBeforeSunrise.isBefore(floor) ? hourBeforeSunrise : floor;
   }
@@ -135,14 +149,21 @@ DayTimes irnTimes(IrnCity city, Coordinates at, DateTime day,
   // directions, and is never less than 40 minutes after Maghrib.
   var isha = base.isha;
   final (spring, autumn) = _ramp(at, date.year);
-  if (!date.isBefore(spring) && !date.isAfter(autumn)) {
+  // Where 22:00 is first reached by the clocks going forward, the slow ramp is
+  // already running under winter time, an hour earlier by the clock.
+  final from = spring == _lastSunday(date.year, 3)
+      ? DateTime.utc(date.year, 3, 1)
+      : spring;
+  if (!date.isBefore(from) && !date.isAfter(autumn)) {
     final rising = _rampStart +
         city.springOffset +
         (date.difference(spring).inDays * city.springRate).round();
     final falling = _rampStart +
         city.autumnOffset +
         (autumn.difference(date).inDays * city.autumnRate).round();
-    final ramp = _norwayTime(date, min(rising, falling));
+    // Both are counted on the summer clock.
+    final ramp = _norwayTime(
+        date, min(rising, falling) - (_isSummerTime(date) ? 0 : 60));
     if (ramp.isBefore(isha)) isha = ramp;
     final earliest = maghrib.add(minutes(40));
     if (isha.isBefore(earliest)) isha = earliest;

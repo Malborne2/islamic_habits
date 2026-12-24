@@ -57,19 +57,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String get azkarWake => 'Herätessä';
 
   @override
-  String get azkarOfferTitle => 'Muistelutavat';
-
-  @override
-  String get azkarOfferBody =>
-      'Lisätäänkö aamun ja illan muistelut päivittäisiin tapoihisi? Ne merkitään tehdyiksi, kun luet ne loppuun, ja saat muistutuksen fajrin ja asrin jälkeen.';
-
-  @override
-  String get azkarOfferAdd => 'Lisää';
-
-  @override
-  String get azkarOfferLater => 'Ei nyt';
-
-  @override
   String get azkarAddHabit => 'Lisää päivittäiseksi tavaksi';
 
   @override
@@ -352,7 +339,21 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get prayerRemindersSubtitle =>
-      '30 minuuttia jokaisen rukouksen jälkeen kysytään, rukoilitko';
+      'Pian jokaisen iqaman jälkeen kysytään, rukoilitko';
+
+  @override
+  String get reminderAfterIqama => 'Kysy iqaman jälkeen';
+
+  @override
+  String get azkarCountOnBeads => 'Laske helmillä';
+
+  @override
+  String get azkarAllAfterPrayer => 'Kaikki rukouksen jälkeiset adhkarit';
+
+  @override
+  String reminderMinutesShort(int count) {
+    return '$count min';
+  }
 
   @override
   String get sendTestReminder => 'Lähetä testimuistutus nyt';
@@ -922,4 +923,68 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get iqamaMinutesTitle => 'Minuutit adhanista iqamaan';
+
+  @override
+  String get channelPrayerReminders => 'Rukousmuistutukset';
+
+  @override
+  String get channelPrayerRemindersDescription =>
+      'Kysyy, rukoilitko, jotta voit kirjata sen';
+
+  @override
+  String get channelAdhan => 'Adhan';
+
+  @override
+  String get channelAdhanDescription => 'Soittaa adhanin rukousaikana';
+
+  @override
+  String get channelHabitReminders => 'Tapamuistutukset';
+
+  @override
+  String get channelHabitRemindersDescription => 'Muistutukset tavoistasi';
+
+  @override
+  String get notificationsOffHint =>
+      'Ilmoitukset on poistettu käytöstä, joten mitään ei tule perille.';
+
+  @override
+  String get turnOnNotifications => 'Ota käyttöön';
+
+  @override
+  String get habitFasting => 'Paasto';
+
+  @override
+  String get fastingDaysTitle => 'Paastopäivät';
+
+  @override
+  String get fastMonThu => 'Maanantai ja torstai';
+
+  @override
+  String get fastWhiteDays => 'Valkoiset päivät (13, 14, 15)';
+
+  @override
+  String get fastTasuaAshura => 'Tasu\'a ja Ashura';
+
+  @override
+  String get fastArafah => 'Arafan päivä';
+
+  @override
+  String get fastWhiteDay => 'Valkoinen päivä';
+
+  @override
+  String get fastTasua => 'Tasu\'a';
+
+  @override
+  String get fastAshura => 'Ashura';
+
+  @override
+  String get notificationFastingTitle => 'Huomenna on paastopäivä';
+
+  @override
+  String notificationFastingBody(String reason, String time) {
+    return '$reason. Suhoor päättyy klo $time.';
+  }
+
+  @override
+  String get settingsHijriAdjustment => 'Hijri-päivämäärän korjaus';
 }

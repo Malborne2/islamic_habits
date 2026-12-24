@@ -605,7 +605,8 @@ class _OverviewCard extends StatelessWidget {
                   child: _MetricTile(
                     icon: Icons.today_rounded,
                     label: l10n.todayLabel,
-                    value: '${data.todayCompleted} / ${data.todayTotal}',
+                    value: localizeDigits(
+                        context, '${data.todayCompleted} / ${data.todayTotal}'),
                     accent: palette.daily,
                   ),
                 ),
@@ -613,7 +614,8 @@ class _OverviewCard extends StatelessWidget {
                   child: _MetricTile(
                     icon: Icons.local_fire_department_rounded,
                     label: l10n.statisticsBestStreak,
-                    value: l10n.streakDays(data.bestStreak),
+                    value: localizeDigits(
+                        context, l10n.streakDays(data.bestStreak)),
                     accent: palette.weekly,
                   ),
                 ),
@@ -621,7 +623,7 @@ class _OverviewCard extends StatelessWidget {
                   child: _MetricTile(
                     icon: Icons.checklist_rounded,
                     label: l10n.statisticsTotalHabits,
-                    value: '${data.totalHabits}',
+                    value: localizeDigits(context, '${data.totalHabits}'),
                     accent: palette.monthly,
                   ),
                 ),
@@ -798,7 +800,7 @@ class _DailyCompletionCard extends StatelessWidget {
                     _chartDataIndex(spot.x.round(), daily.length, isRtl);
                 final day = daily[index];
                 return LineTooltipItem(
-                  '${DateFormat('d MMM', locale).format(day.day)}\n'
+                  '${localizeDigits(context, DateFormat('d MMM', locale).format(day.day))}\n'
                   '${localizeDigits(context, '${day.percent.toStringAsFixed(0)}%')}',
                   const TextStyle(
                     color: Colors.white,
@@ -929,8 +931,8 @@ class _WeeklyProgressCard extends StatelessWidget {
               getTooltipColor: (group) => kBrandNavy,
               getTooltipItem: (group, groupIndex, rod, rodIndex) {
                 final index = _chartDataIndex(group.x, weekly.length, isRtl);
-                final label =
-                    DateFormat('d MMM', locale).format(weekly[index].start);
+                final label = localizeDigits(context,
+                    DateFormat('d MMM', locale).format(weekly[index].start));
                 return BarTooltipItem(
                   '$label\n'
                   '${localizeDigits(context, '${rod.toY.toStringAsFixed(0)}%')}',
@@ -1067,7 +1069,7 @@ class _MonthlyProgressCard extends StatelessWidget {
                     _chartDataIndex(spot.x.round(), monthly.length, isRtl);
                 final period = monthly[index];
                 return LineTooltipItem(
-                  '${DateFormat('MMM yyyy', locale).format(period.start)}\n'
+                  '${localizeDigits(context, DateFormat('MMM yyyy', locale).format(period.start))}\n'
                   '${localizeDigits(context, '${period.percent.toStringAsFixed(0)}%')}',
                   const TextStyle(
                     color: Colors.white,
@@ -1287,12 +1289,16 @@ class _HabitPerformanceCard extends StatelessWidget {
     final successRate = habit.getOverallSuccessRate();
     final weekly = habit.getAverageOverPeriod(7);
     final monthly = habit.getAverageOverPeriod(30);
-    final weeklyText = isNumber
-        ? '${weekly.toStringAsFixed(1)} ${localizedUnit(context, habit.numberUnit)}'
-        : '${weekly.toStringAsFixed(0)}%';
-    final monthlyText = isNumber
-        ? '${monthly.toStringAsFixed(1)} ${localizedUnit(context, habit.numberUnit)}'
-        : '${monthly.toStringAsFixed(0)}%';
+    final weeklyText = localizeDigits(
+        context,
+        isNumber
+            ? '${weekly.toStringAsFixed(1)} ${localizedUnit(context, habit.numberUnit)}'
+            : '${weekly.toStringAsFixed(0)}%');
+    final monthlyText = localizeDigits(
+        context,
+        isNumber
+            ? '${monthly.toStringAsFixed(1)} ${localizedUnit(context, habit.numberUnit)}'
+            : '${monthly.toStringAsFixed(0)}%');
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -1360,13 +1366,15 @@ class _HabitPerformanceCard extends StatelessWidget {
                 Expanded(
                   child: _MiniStat(
                     label: l10n.metricCurrentStreak,
-                    value: l10n.streakDays(habit.getCurrentStreak()),
+                    value: localizeDigits(
+                        context, l10n.streakDays(habit.getCurrentStreak())),
                   ),
                 ),
                 Expanded(
                   child: _MiniStat(
                     label: l10n.metricMaximumStreak,
-                    value: l10n.streakDays(habit.getMaximumStreak()),
+                    value: localizeDigits(
+                        context, l10n.streakDays(habit.getMaximumStreak())),
                   ),
                 ),
               ],

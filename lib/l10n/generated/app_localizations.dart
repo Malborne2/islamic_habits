@@ -208,30 +208,6 @@ abstract class AppLocalizations {
   /// **'On waking'**
   String get azkarWake;
 
-  /// No description provided for @azkarOfferTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Azkar habits'**
-  String get azkarOfferTitle;
-
-  /// No description provided for @azkarOfferBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Add morning and evening azkar to your daily habits? Finishing them in the azkar book ticks them off, with reminders after Fajr and Asr.'**
-  String get azkarOfferBody;
-
-  /// No description provided for @azkarOfferAdd.
-  ///
-  /// In en, this message translates to:
-  /// **'Add'**
-  String get azkarOfferAdd;
-
-  /// No description provided for @azkarOfferLater.
-  ///
-  /// In en, this message translates to:
-  /// **'Not now'**
-  String get azkarOfferLater;
-
   /// No description provided for @azkarAddHabit.
   ///
   /// In en, this message translates to:
@@ -769,8 +745,32 @@ abstract class AppLocalizations {
   /// No description provided for @prayerRemindersSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'30 minutes after each prayer, ask whether you prayed'**
+  /// **'Shortly after each iqama, ask whether you prayed'**
   String get prayerRemindersSubtitle;
+
+  /// No description provided for @reminderAfterIqama.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask after iqama'**
+  String get reminderAfterIqama;
+
+  /// No description provided for @azkarCountOnBeads.
+  ///
+  /// In en, this message translates to:
+  /// **'Count on beads'**
+  String get azkarCountOnBeads;
+
+  /// No description provided for @azkarAllAfterPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'All after-prayer azkar'**
+  String get azkarAllAfterPrayer;
+
+  /// No description provided for @reminderMinutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String reminderMinutesShort(int count);
 
   /// No description provided for @sendTestReminder.
   ///
@@ -1785,6 +1785,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Minutes from adhan to iqama'**
   String get iqamaMinutesTitle;
+
+  /// No description provided for @channelPrayerReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer reminders'**
+  String get channelPrayerReminders;
+
+  /// No description provided for @channelPrayerRemindersDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks whether you prayed, so you can log it'**
+  String get channelPrayerRemindersDescription;
+
+  /// No description provided for @channelAdhan.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhan'**
+  String get channelAdhan;
+
+  /// No description provided for @channelAdhanDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays the adhan at prayer time'**
+  String get channelAdhanDescription;
+
+  /// No description provided for @channelHabitReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit reminders'**
+  String get channelHabitReminders;
+
+  /// No description provided for @channelHabitRemindersDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders for your habits'**
+  String get channelHabitRemindersDescription;
+
+  /// No description provided for @notificationsOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are turned off, so nothing will arrive.'**
+  String get notificationsOffHint;
+
+  /// No description provided for @turnOnNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get turnOnNotifications;
+
+  /// No description provided for @habitFasting.
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting'**
+  String get habitFasting;
+
+  /// No description provided for @fastingDaysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Days of fasting'**
+  String get fastingDaysTitle;
+
+  /// No description provided for @fastMonThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday and Thursday'**
+  String get fastMonThu;
+
+  /// No description provided for @fastWhiteDays.
+  ///
+  /// In en, this message translates to:
+  /// **'White days (13, 14, 15)'**
+  String get fastWhiteDays;
+
+  /// No description provided for @fastTasuaAshura.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasu\'a and Ashura'**
+  String get fastTasuaAshura;
+
+  /// No description provided for @fastArafah.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of Arafah'**
+  String get fastArafah;
+
+  /// No description provided for @fastWhiteDay.
+  ///
+  /// In en, this message translates to:
+  /// **'White day'**
+  String get fastWhiteDay;
+
+  /// No description provided for @fastTasua.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasu\'a'**
+  String get fastTasua;
+
+  /// No description provided for @fastAshura.
+  ///
+  /// In en, this message translates to:
+  /// **'Ashura'**
+  String get fastAshura;
+
+  /// No description provided for @notificationFastingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting tomorrow'**
+  String get notificationFastingTitle;
+
+  /// No description provided for @notificationFastingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason}. Suhoor ends at {time}.'**
+  String notificationFastingBody(String reason, String time);
+
+  /// No description provided for @settingsHijriAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri date adjustment'**
+  String get settingsHijriAdjustment;
 }
 
 class _AppLocalizationsDelegate

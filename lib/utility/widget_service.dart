@@ -1,5 +1,7 @@
+import 'package:islamic_habits/utility/hijri_names.dart';
 import 'package:flutter/material.dart';
 import 'package:hijri/hijri_calendar.dart';
+import 'package:islamic_habits/utility/hijri_date.dart';
 import 'package:home_widget/home_widget.dart';
 // intl exports its own TextDirection class (LTR/RTL/UNKNOWN, no .rtl
 // getter), which otherwise wins over Flutter's dart:ui TextDirection
@@ -8,7 +10,6 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:islamic_habits/l10n/generated/app_localizations.dart';
 import 'package:islamic_habits/utility/numeral_settings.dart';
 import 'package:islamic_habits/utility/prayer_helper.dart';
-import 'package:islamic_habits/utility/widget_settings.dart';
 
 /// Pushes the home screen "Prayer times" widget's content.
 ///
@@ -46,6 +47,9 @@ class WidgetService {
   /// to the widget. Call this whenever something the widget shows could
   /// have changed: app startup, prayer location/method/adjustment changes,
   /// language changes, and the widget-transparency setting changing.
+  ///
+  /// The transparency itself is not written here: the widget's own configure
+  /// screen changes it too, and a copy held by the app would undo that.
   static Future<void> update(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
@@ -78,10 +82,10 @@ class WidgetService {
             : l10n.nextPrayerCountdownM(minutes));
 
     HijriCalendar.setLocal(locale == 'ar' ? 'ar' : 'en');
-    final hijri = HijriCalendar.fromDate(now);
+    final hijri = hijriOf(now);
     final dateLabel = localizeDigits(
         context,
-        '${hijri.toFormat("d MMMM")} • '
+        '${formatHijri(hijri, "d MMMM", locale)} • '
         '${DateFormat('MMM d', locale).format(now)}');
 
     final times = <String, DateTime>{
@@ -122,8 +126,6 @@ class WidgetService {
         locale.startsWith('ar') && NumeralSettings.useEasternArabicNumerals;
 
     await HomeWidget.saveWidgetData<bool>('widget_is_rtl', isRtl);
-    await HomeWidget.saveWidgetData<int>(
-        'widget_bg_alpha', WidgetSettings.backgroundAlpha);
     await HomeWidget.saveWidgetData<bool>(
         'widget_eastern_digits', easternDigits);
     await HomeWidget.saveWidgetData<String>(
@@ -155,10 +157,10 @@ class WidgetService {
       final helper =
           offset == 0 ? prayerHelper : PrayerHelper.fromSettings(dateTime: day);
       HijriCalendar.setLocal(locale == 'ar' ? 'ar' : 'en');
-      final hijriDay = HijriCalendar.fromDate(day);
+      final hijriDay = hijriOf(day);
       final dayLabel = localizeDigits(
           context,
-          '${hijriDay.toFormat("d MMMM")} • '
+          '${formatHijri(hijriDay, "d MMMM", locale)} • '
           '${DateFormat('MMM d', locale).format(day)}');
       final daySunriseText = localizeDigits(
           context, DateFormat.jm(locale).format(helper.getSunrise()));

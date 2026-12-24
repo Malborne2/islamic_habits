@@ -1,3 +1,4 @@
+import 'package:islamic_habits/utility/numeral_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:islamic_habits/components/buttonsList.dart';
 import 'package:islamic_habits/l10n/generated/app_localizations.dart';
@@ -241,7 +242,7 @@ class _ReorderHabitCard extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: Text(
-                  '${index + 1}',
+                  localizeDigits(context, '${index + 1}'),
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: accent,
                     fontWeight: FontWeight.w700,

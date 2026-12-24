@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:islamic_habits/utility/hijri_names.dart';
 import 'package:flutter/material.dart';
 import 'package:islamic_habits/components/habit_drawer.dart';
 import 'package:islamic_habits/components/habit_page.dart';
@@ -13,6 +14,7 @@ import 'package:islamic_habits/utility/notification_service.dart';
 import 'package:islamic_habits/utility/numeral_settings.dart';
 import 'package:islamic_habits/utility/responsive.dart';
 import 'package:hijri/hijri_calendar.dart';
+import 'package:islamic_habits/utility/hijri_date.dart';
 import 'package:intl/intl.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 
@@ -41,9 +43,9 @@ class _HabitDetailState extends State<HabitDetail> {
 
   @override
   void initState() {
-    hijriFirstDay = HijriCalendar.fromDate(currentDate);
+    hijriFirstDay = hijriOf(currentDate);
     hijriLastDay =
-        HijriCalendar.fromDate(addDays(currentDate, daysOfMonth(currentDate)));
+        hijriOf(addDays(currentDate, daysOfMonth(currentDate)));
     controller = PageController(
         initialPage: (12 * (currentDate.year - 1971) + currentDate.month) - 1);
     habitPages = _createHabitPages();
@@ -165,13 +167,14 @@ class _HabitDetailState extends State<HabitDetail> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Text(
-                currentStreak.toString(),
+                localizeDigits(context, currentStreak.toString()),
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               Padding(
                 padding: const EdgeInsets.only(right: 15, left: 30),
                 child: Text(
-                  '${overallSuccessRate.toStringAsFixed(0)}%',
+                  localizeDigits(
+                      context, '${overallSuccessRate.toStringAsFixed(0)}%'),
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
@@ -219,10 +222,10 @@ class _HabitDetailState extends State<HabitDetail> {
                     child: AutoSizeText(
                       localizeDigits(
                           context,
-                          hijriFirstDay.toFormat("MMMM yyyy") ==
-                                  hijriLastDay.toFormat("MMMM yyyy")
-                              ? hijriFirstDay.toFormat("MMMM yyyy")
-                              : '${hijriFirstDay.toFormat("MMMM")} - ${hijriLastDay.toFormat("MMMM yyyy")}'),
+                          formatHijri(hijriFirstDay, "MMMM yyyy", locale) ==
+                                  formatHijri(hijriLastDay, "MMMM yyyy", locale)
+                              ? formatHijri(hijriFirstDay, "MMMM yyyy", locale)
+                              : '${formatHijri(hijriFirstDay, "MMMM", locale)} - ${formatHijri(hijriLastDay, "MMMM yyyy", locale)}'),
                       style: const TextStyle(fontSize: 18.0),
                       maxLines: 1,
                     ),
@@ -268,8 +271,8 @@ class _HabitDetailState extends State<HabitDetail> {
                         currentDate, -daysOfMonth(addDays(currentDate, -1)));
                   }
 
-                  hijriFirstDay = HijriCalendar.fromDate(currentDate);
-                  hijriLastDay = HijriCalendar.fromDate(
+                  hijriFirstDay = hijriOf(currentDate);
+                  hijriLastDay = hijriOf(
                       addDays(currentDate, daysOfMonth(currentDate)));
                 });
               },
@@ -313,8 +316,11 @@ class _HabitDetailState extends State<HabitDetail> {
                             : widget.habit.reminderAfterPrayer != null
                                 ? afterPrayerLabel(
                                     context, widget.habit.reminderAfterPrayer!)
-                                : l10n.reminderDailyAt(_formatReminderTime(
-                                    context, widget.habit.reminderTime!)),
+                                : localizeDigits(
+                                    context,
+                                    l10n.reminderDailyAt(_formatReminderTime(
+                                        context,
+                                        widget.habit.reminderTime!))),
                       ),
                       trailing: const Icon(Icons.edit_outlined),
                       onTap: () async {

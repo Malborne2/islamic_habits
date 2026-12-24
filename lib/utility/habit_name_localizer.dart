@@ -24,6 +24,8 @@ String localizedHabitNameFromL10n(AppLocalizations l10n, String name) {
       return l10n.habitIshaPrayer;
     case 'Reciting the Quran':
       return l10n.habitRecitingQuran;
+    case 'Fasting':
+      return l10n.habitFasting;
     case 'Morning Azkar':
       return l10n.azkarMorning;
     case 'Evening Azkar':

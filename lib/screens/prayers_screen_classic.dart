@@ -1,6 +1,7 @@
 // The prayer times design used before December 2026. Nothing opens it; it is
 // kept as a fallback. To bring it back, use ClassicPrayersScreen in place of
 // PrayersScreen.
+import 'package:islamic_habits/utility/hijri_names.dart';
 import 'package:flutter/material.dart';
 import 'package:islamic_habits/components/habit_drawer.dart';
 import 'package:islamic_habits/l10n/generated/app_localizations.dart';
@@ -11,6 +12,7 @@ import 'package:islamic_habits/utility/prayer_settings.dart';
 import 'package:islamic_habits/utility/responsive.dart';
 import 'package:islamic_habits/utility/route_observer.dart';
 import 'package:hijri/hijri_calendar.dart';
+import 'package:islamic_habits/utility/hijri_date.dart';
 import 'package:intl/intl.dart';
 import 'package:islamic_habits/utility/habit.dart';
 import 'package:islamic_habits/utility/functions.dart' show addDays;
@@ -82,7 +84,7 @@ class _ClassicPrayersScreenState extends State<ClassicPrayersScreen> with RouteA
     final next = order[(order.indexOf(current) + 1) % order.length];
     setState(() {});
     await PrayerSettings.setPrayerMode(index, next);
-    await NotificationService.scheduleTodayReminders();
+    await NotificationService.schedulePrayerNotifications();
     if (mounted) setState(() {});
   }
 
@@ -160,7 +162,7 @@ class _ClassicPrayersScreenState extends State<ClassicPrayersScreen> with RouteA
     final locale = Localizations.localeOf(context).toString();
     HijriCalendar.setLocal(locale == 'ar' ? 'ar' : 'en');
     final prayerHelper = PrayerHelper.fromSettings(dateTime: _selectedDate);
-    final hijriDate = HijriCalendar.fromDate(_selectedDate);
+    final hijriDate = hijriOf(_selectedDate);
 
     return Scaffold(
       appBar: AppBar(
@@ -186,7 +188,7 @@ class _ClassicPrayersScreenState extends State<ClassicPrayersScreen> with RouteA
                   child: ListTile(
                     title: Center(
                         child: Text(localizeDigits(
-                            context, hijriDate.toFormat("MMMM dd yyyy")))),
+                            context, formatHijri(hijriDate, "MMMM dd yyyy", locale)))),
                     subtitle: Center(
                       child: Text(
                         localizeDigits(

@@ -57,19 +57,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get azkarWake => 'On waking';
 
   @override
-  String get azkarOfferTitle => 'Azkar habits';
-
-  @override
-  String get azkarOfferBody =>
-      'Add morning and evening azkar to your daily habits? Finishing them in the azkar book ticks them off, with reminders after Fajr and Asr.';
-
-  @override
-  String get azkarOfferAdd => 'Add';
-
-  @override
-  String get azkarOfferLater => 'Not now';
-
-  @override
   String get azkarAddHabit => 'Add as a daily habit';
 
   @override
@@ -353,7 +340,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerRemindersSubtitle =>
-      '30 minutes after each prayer, ask whether you prayed';
+      'Shortly after each iqama, ask whether you prayed';
+
+  @override
+  String get reminderAfterIqama => 'Ask after iqama';
+
+  @override
+  String get azkarCountOnBeads => 'Count on beads';
+
+  @override
+  String get azkarAllAfterPrayer => 'All after-prayer azkar';
+
+  @override
+  String reminderMinutesShort(int count) {
+    return '$count min';
+  }
 
   @override
   String get sendTestReminder => 'Send a test reminder now';
@@ -920,4 +921,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get iqamaMinutesTitle => 'Minutes from adhan to iqama';
+
+  @override
+  String get channelPrayerReminders => 'Prayer reminders';
+
+  @override
+  String get channelPrayerRemindersDescription =>
+      'Asks whether you prayed, so you can log it';
+
+  @override
+  String get channelAdhan => 'Adhan';
+
+  @override
+  String get channelAdhanDescription => 'Plays the adhan at prayer time';
+
+  @override
+  String get channelHabitReminders => 'Habit reminders';
+
+  @override
+  String get channelHabitRemindersDescription => 'Reminders for your habits';
+
+  @override
+  String get notificationsOffHint =>
+      'Notifications are turned off, so nothing will arrive.';
+
+  @override
+  String get turnOnNotifications => 'Turn on';
+
+  @override
+  String get habitFasting => 'Fasting';
+
+  @override
+  String get fastingDaysTitle => 'Days of fasting';
+
+  @override
+  String get fastMonThu => 'Monday and Thursday';
+
+  @override
+  String get fastWhiteDays => 'White days (13, 14, 15)';
+
+  @override
+  String get fastTasuaAshura => 'Tasu\'a and Ashura';
+
+  @override
+  String get fastArafah => 'Day of Arafah';
+
+  @override
+  String get fastWhiteDay => 'White day';
+
+  @override
+  String get fastTasua => 'Tasu\'a';
+
+  @override
+  String get fastAshura => 'Ashura';
+
+  @override
+  String get notificationFastingTitle => 'Fasting tomorrow';
+
+  @override
+  String notificationFastingBody(String reason, String time) {
+    return '$reason. Suhoor ends at $time.';
+  }
+
+  @override
+  String get settingsHijriAdjustment => 'Hijri date adjustment';
 }

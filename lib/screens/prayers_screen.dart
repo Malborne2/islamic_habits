@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:islamic_habits/utility/hijri_names.dart';
 import 'package:flutter/material.dart';
 import 'package:hijri/hijri_calendar.dart';
+import 'package:islamic_habits/utility/hijri_date.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:islamic_habits/components/habit_drawer.dart';
 import 'package:islamic_habits/l10n/generated/app_localizations.dart';
@@ -110,7 +112,7 @@ class _PrayersScreenState extends State<PrayersScreen> with RouteAware {
         content: Text('${_names(l10n)[index]}: ${_labelForMode(l10n, next)}'),
       ));
     await saved;
-    await NotificationService.scheduleTodayReminders();
+    await NotificationService.schedulePrayerNotifications();
   }
 
   Future<void> _editIqama(int index) async {
@@ -170,6 +172,9 @@ class _PrayersScreenState extends State<PrayersScreen> with RouteAware {
     if (result == null) return;
     await PrayerSettings.setIqamaMinutes(index, result);
     if (mounted) setState(() {});
+    // The reminders are timed from the iqama.
+    await NotificationService.schedulePrayerNotifications();
+    await NotificationService.scheduleHabitReminders();
   }
 
   Widget _header(AppLocalizations l10n, PrayerMoment moment, DateTime now) {
@@ -206,11 +211,13 @@ class _PrayersScreenState extends State<PrayersScreen> with RouteAware {
     final locale = Localizations.localeOf(context).toString();
     final isToday = DateUtils.isSameDay(_selectedDate, now);
     HijriCalendar.setLocal(locale == 'ar' ? 'ar' : 'en');
-    final hijri =
-        HijriCalendar.fromDate(_selectedDate).toFormat('dd MMMM yyyy');
-    final gregorian = isToday
-        ? '${l10n.todayLabel} · ${DateFormat.MMMd(locale).format(_selectedDate)}'
-        : DateFormat.yMMMEd(locale).format(_selectedDate);
+    final hijri = formatHijri(
+        hijriOf(_selectedDate), 'dd MMMM yyyy', locale);
+    final gregorian = localizeDigits(
+        context,
+        isToday
+            ? '${l10n.todayLabel} · ${DateFormat.MMMd(locale).format(_selectedDate)}'
+            : DateFormat.yMMMEd(locale).format(_selectedDate));
 
     return Row(
       children: [

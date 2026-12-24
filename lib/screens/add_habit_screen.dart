@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:islamic_habits/components/habit_icon_picker.dart';
 import 'package:islamic_habits/l10n/generated/app_localizations.dart';
+import 'package:islamic_habits/utility/built_in_habits.dart';
 import 'package:islamic_habits/utility/constants.dart';
+import 'package:islamic_habits/utility/fasting.dart';
 import 'package:islamic_habits/utility/data_access_object.dart';
 import 'package:islamic_habits/utility/habit.dart';
 import 'package:islamic_habits/utility/habit_name_localizer.dart';
@@ -43,8 +45,10 @@ class AddHabitScreen extends StatefulWidget {
 
 class _AddHabitScreenState extends State<AddHabitScreen> {
   final _formKey = GlobalKey<FormState>();
-  late final _nameController =
-      TextEditingController(text: widget.editingHabit?.name);
+  final _nameController = TextEditingController();
+  // A default habit's name as shown in this language. Left as it is, the
+  // stored name stays, so it still follows a change of language.
+  String? _shownName;
   late final _targetValueController = TextEditingController(
       text: widget.editingHabit != null &&
               widget.editingHabit!.type == HabitType.NUMBER
@@ -89,7 +93,20 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
 
   String? _scheduleError;
 
+  late final bool _isFasting = widget.editingHabit?.fastingOptions != null;
+  late final Set<String> _fasts = {...?widget.editingHabit?.fastingOptions};
+
   bool get _isEditing => widget.editingHabit != null;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final name = widget.editingHabit?.name;
+    if (name != null && _shownName == null) {
+      _shownName = localizedHabitName(context, name);
+      _nameController.text = _shownName!;
+    }
+  }
 
   @override
   void initState() {
@@ -218,7 +235,9 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     final isValid = _formKey.currentState!.validate();
     setState(() {
       _scheduleError =
-          _habitDays == HabitDays.DAYS_OF_WEEK && _selectedWeekdays.isEmpty
+          (_isFasting && _fasts.isEmpty) ||
+                  (_habitDays == HabitDays.DAYS_OF_WEEK &&
+                      _selectedWeekdays.isEmpty)
               ? l10n.pickAtLeastOneDay
               : null;
     });
@@ -246,7 +265,9 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     final Habit habit;
     if (_isEditing) {
       habit = widget.editingHabit!
-        ..name = _nameController.text.trim()
+        ..name = _nameController.text.trim() == _shownName
+            ? widget.editingHabit!.name
+            : _nameController.text.trim()
         ..color = _selectedColor
         ..iconCodePoint = _selectedIcon
         ..type = _type
@@ -255,6 +276,12 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
         ..habitDays = _habitDays
         ..habitPeriod = habitPeriod
         ..numberUnit = unit
+        ..fastingOptions = !_isFasting
+            ? null
+            : [
+                for (final fast in kFastingOptions)
+                  if (_fasts.contains(fast)) fast
+              ]
         ..reminderEnabled = _reminderEnabled
         ..reminderAfterPrayer = _afterPrayer
         ..reminderMinutes = _reminderTime.hour * 60 + _reminderTime.minute;
@@ -316,6 +343,8 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
             children: <Widget>[
               TextFormField(
                 controller: _nameController,
+                readOnly: widget.editingHabit != null &&
+                    hasFixedName(widget.editingHabit!),
                 decoration: habitTextFieldDecoration(context)
                     .copyWith(labelText: l10n.habitName),
                 validator: (value) => (value == null || value.trim().isEmpty)
@@ -323,6 +352,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
                     : null,
               ),
               const SizedBox(height: 24),
+              if (!_isFasting) ...[
               Text(l10n.successMetric,
                   style: const TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
@@ -370,6 +400,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
                 ),
               ],
               const SizedBox(height: 24),
+              ],
               Text(l10n.streakTarget,
                   style: const TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
@@ -387,6 +418,23 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
                 },
               ),
               const SizedBox(height: 24),
+              if (_isFasting) ...[
+                Text(l10n.fastingDaysTitle,
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
+                for (final fast in kFastingOptions)
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(_fastName(l10n, fast)),
+                    value: _fasts.contains(fast),
+                    onChanged: (on) => setState(() {
+                      on == true ? _fasts.add(fast) : _fasts.remove(fast);
+                      _scheduleError = null;
+                    }),
+                  ),
+                if (_scheduleError != null)
+                  Text(_scheduleError!,
+                      style: TextStyle(color: theme.colorScheme.error)),
+              ] else ...[
               Text(l10n.schedule,
                   style: const TextStyle(fontWeight: FontWeight.bold)),
               RadioListTile<HabitDays>(
@@ -453,6 +501,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
                     return null;
                   },
                 ),
+              ],
               const SizedBox(height: 24),
               Text(l10n.color,
                   style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -610,6 +659,13 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     );
   }
 }
+
+String _fastName(AppLocalizations l10n, String fast) => switch (fast) {
+      kFastMonThu => l10n.fastMonThu,
+      kFastWhiteDays => l10n.fastWhiteDays,
+      kFastTasuaAshura => l10n.fastTasuaAshura,
+      _ => l10n.fastArafah,
+    };
 
 class _ColorSwatch extends StatelessWidget {
   final Color color;

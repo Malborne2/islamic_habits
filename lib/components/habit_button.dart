@@ -1,3 +1,4 @@
+import 'package:islamic_habits/utility/numeral_settings.dart';
 import 'package:flutter/material.dart';
 import 'semiCircle.dart';
 import 'package:islamic_habits/utility/habit.dart';
@@ -56,7 +57,7 @@ class HabitButton extends StatelessWidget {
           width: diameter,
           height: diameter,
         ),
-        child: Text(day.day.toString()),
+        child: Text(localizeDigits(context, day.day.toString())),
       );
     } else {
       return Stack(
@@ -86,7 +87,7 @@ class HabitButton extends StatelessWidget {
               width: diameter,
               height: diameter,
             ),
-            child: Text(day.day.toString()),
+            child: Text(localizeDigits(context, day.day.toString())),
           ),
         ],
       );
