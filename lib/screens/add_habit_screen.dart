@@ -95,6 +95,8 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
 
   late final bool _isFasting = widget.editingHabit?.fastingOptions != null;
   late final Set<String> _fasts = {...?widget.editingHabit?.fastingOptions};
+  // Its days are those of Ramadan, so there is no schedule to choose.
+  late final bool _isRamadan = widget.editingHabit?.ramadanPlan != null;
 
   bool get _isEditing => widget.editingHabit != null;
 
@@ -434,7 +436,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
                 if (_scheduleError != null)
                   Text(_scheduleError!,
                       style: TextStyle(color: theme.colorScheme.error)),
-              ] else ...[
+              ] else if (!_isRamadan) ...[
               Text(l10n.schedule,
                   style: const TextStyle(fontWeight: FontWeight.bold)),
               RadioListTile<HabitDays>(

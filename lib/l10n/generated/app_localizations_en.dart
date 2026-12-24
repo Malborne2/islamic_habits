@@ -985,4 +985,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsHijriAdjustment => 'Hijri date adjustment';
+
+  @override
+  String get navRamadan => 'Ramadan';
+
+  @override
+  String get ramadanDaysUntil => 'Days until Ramadan';
+
+  @override
+  String get ramadanDay => 'Day of Ramadan';
+
+  @override
+  String get habitTaraweeh => 'Taraweeh';
+
+  @override
+  String get ramadanTaraweehHint => 'Every night of Ramadan';
+
+  @override
+  String get ramadanKhatma => 'Quran khatma';
+
+  @override
+  String get ramadanKhatmaHint =>
+      'Raises your Quran habit\'s goal during Ramadan';
+
+  @override
+  String get ramadanDailyGoal => 'Daily goal in Ramadan';
+
+  @override
+  String ramadanPagesPerDay(int pages) {
+    return '$pages pages a day';
+  }
+
+  @override
+  String ramadanPagesRead(int read, int total) {
+    return '$read of $total pages read';
+  }
+
+  @override
+  String ramadanPagesToFinish(int pages) {
+    return '$pages pages a day to finish';
+  }
+
+  @override
+  String get ramadanPlanHint => 'Everything here ends at Eid.';
+
+  @override
+  String get ramadanReminders => 'Reminders before Ramadan';
+
+  @override
+  String get ramadanRemindersHint => 'A week before and the evening before';
+
+  @override
+  String get notificationRamadanWeekTitle => 'Ramadan is a week away';
+
+  @override
+  String get notificationRamadanWeekBody => 'Open to set up your plan.';
+
+  @override
+  String get notificationRamadanEveTitle => 'Ramadan is expected tomorrow';
+
+  @override
+  String notificationRamadanEveBody(String time) {
+    return 'Suhoor ends at $time.';
+  }
 }

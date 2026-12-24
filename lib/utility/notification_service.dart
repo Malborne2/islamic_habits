@@ -19,6 +19,7 @@ import 'package:islamic_habits/utility/habit.dart';
 import 'package:islamic_habits/utility/habit_name_localizer.dart';
 import 'package:islamic_habits/utility/language_settings.dart';
 import 'package:islamic_habits/utility/prayer_settings.dart';
+import 'package:islamic_habits/utility/ramadan.dart';
 
 // dart:developer's log() never reliably reaches adb logcat on this project's
 // builds (confirmed empirically — tried it first, found zero output even
@@ -45,6 +46,10 @@ const String _kHabitReminderPayloadPrefix = 'habit_reminder:';
 // weekday or a rolling window of interval occurrences.
 const int _kHabitReminderIdBase = 1000;
 const int _kHabitReminderIdStride = 64;
+// The two reminders before Ramadan, clear of every range above.
+const int _kRamadanWeekId = 200000;
+const int _kRamadanEveId = 200001;
+const String _kRamadanPayload = 'ramadan';
 // Android's local-notification scheduler can only repeat daily or weekly, so
 // habits that run every N days get their upcoming occurrences as one-shots.
 // The window is refreshed whenever reminders are rescheduled.
@@ -140,7 +145,11 @@ class NotificationService {
   /// The azkar set of a reminder that was tapped, until a screen opens it.
   static final ValueNotifier<String?> azkarToOpen = ValueNotifier<String?>(null);
 
+  /// Set when a reminder before Ramadan was tapped, until a screen opens it.
+  static final ValueNotifier<bool> ramadanToOpen = ValueNotifier<bool>(false);
+
   static Future<void> _openFromReminder(String? payload) async {
+    if (payload == _kRamadanPayload) ramadanToOpen.value = true;
     if (payload == null || !payload.startsWith(_kHabitReminderPayloadPrefix)) {
       return;
     }
@@ -677,6 +686,7 @@ class NotificationService {
     // for a finished habit, or for interval habits whose slots shift.
     if (done ||
         habit.habitDays == HabitDays.REPEATING ||
+        habit.ramadanPlan != null ||
         habit.reminderAfterPrayer != null) {
       for (var slot = 0; slot < _kRepeatingReminderHorizon; slot++) {
         await _notificationsPlugin.cancel(id: _habitReminderId(id, slot));
@@ -715,6 +725,73 @@ class NotificationService {
     for (final habit in habits) {
       await _scheduleHabitReminder(habit, l10n, scheduleMode);
     }
+    await _scheduleRamadanReminders(l10n, scheduleMode);
+  }
+
+  static Future<void> _scheduleRamadanReminders(
+      AppLocalizations l10n, AndroidScheduleMode scheduleMode) async {
+    try {
+      await _notificationsPlugin.cancel(id: _kRamadanWeekId);
+      await _notificationsPlugin.cancel(id: _kRamadanEveId);
+      if (!await ramadanRemindersEnabled()) return;
+      final details = NotificationDetails(
+        android: AndroidNotificationDetails(
+          _kHabitReminderChannelId,
+          l10n.channelHabitReminders,
+          channelDescription: l10n.channelHabitRemindersDescription,
+          importance: Importance.high,
+          priority: Priority.high,
+          playSound: false,
+          enableVibration: true,
+        ),
+      );
+      final reminders = ramadanReminders(tz.TZDateTime.now(tz.local),
+          timeOn: (date) => _afterPrayerTime(4, date));
+      for (final reminder in reminders) {
+        final fajr = DateFormat.jm(l10n.localeName)
+            .format(PrayerSettings.timesFor(reminder.first).fajr);
+        await _notificationsPlugin.zonedSchedule(
+          id: reminder.eve ? _kRamadanEveId : _kRamadanWeekId,
+          title: reminder.eve
+              ? l10n.notificationRamadanEveTitle
+              : l10n.notificationRamadanWeekTitle,
+          body: reminder.eve
+              ? l10n.notificationRamadanEveBody(fajr)
+              : l10n.notificationRamadanWeekBody,
+          scheduledDate: reminder.date,
+          notificationDetails: details,
+          androidScheduleMode: scheduleMode,
+          payload: _kRamadanPayload,
+        );
+        _log('Ramadan reminder scheduled for ${reminder.date}');
+      }
+    } catch (e) {
+      _log('Could not schedule the Ramadan reminders: $e');
+    }
+  }
+
+  /// A week before the coming Ramadan and on its eve, leaving out what has
+  /// passed. [first] is the first day of that Ramadan.
+  @visibleForTesting
+  static List<({tz.TZDateTime date, bool eve, DateTime first})>
+      ramadanReminders(tz.TZDateTime now,
+          {required DateTime Function(DateTime date) timeOn}) {
+    var first = ramadanFrom(now).first;
+    // Once it has begun, the reminders are for the year after.
+    if (!first.isAfter(DateTime(now.year, now.month, now.day))) {
+      first = ramadanFrom(DateTime(first.year, first.month, first.day + 60))
+          .first;
+    }
+    return [
+      for (final before in const [7, 1])
+        (
+          date: tz.TZDateTime.from(
+              timeOn(DateTime(first.year, first.month, first.day - before)),
+              tz.local),
+          eve: before == 1,
+          first: first,
+        )
+    ].where((reminder) => reminder.date.isAfter(now)).toList();
   }
 
   static Future<void> _scheduleHabitReminder(Habit habit, AppLocalizations l10n,
@@ -758,9 +835,11 @@ class NotificationService {
             timeOn: (eve) => habit.reminderAfterPrayer != null
                 ? _timeAfterPrayer(habit, eve)
                 : DateTime(eve.year, eve.month, eve.day, hour, minute))
-        : habit.reminderAfterPrayer != null
+        : habit.reminderAfterPrayer != null || habit.ramadanPlan != null
         ? prayerReminderOccurrences(habit, now,
-            timeOn: (date) => _timeAfterPrayer(habit, date),
+            timeOn: (date) => habit.reminderAfterPrayer != null
+                ? _timeAfterPrayer(habit, date)
+                : DateTime(date.year, date.month, date.day, hour, minute),
             doneToday: doneToday)
         : habitReminderOccurrences(habit, now, hour, minute,
             doneToday: doneToday);
@@ -791,8 +870,10 @@ class NotificationService {
   }
 
   /// A quarter of an hour after the congregation is due to start.
-  static DateTime _timeAfterPrayer(Habit habit, DateTime date) {
-    final i = habit.reminderAfterPrayer!;
+  static DateTime _timeAfterPrayer(Habit habit, DateTime date) =>
+      _afterPrayerTime(habit.reminderAfterPrayer!, date);
+
+  static DateTime _afterPrayerTime(int i, DateTime date) {
     final times = PrayerSettings.timesFor(date);
     final adhan = [
       times.fajr,
@@ -817,7 +898,8 @@ class NotificationService {
   }) {
     final result = <HabitReminderOccurrence>[];
     for (var day = doneToday ? 1 : 0;
-        result.length < _kRepeatingReminderHorizon && day < 60;
+        result.length < _kRepeatingReminderHorizon &&
+            day < (habit.ramadanPlan != null ? 385 : 60);
         day++) {
       final date = DateTime(now.year, now.month, now.day + day);
       if (!habit.isHabitDay(date)) continue;

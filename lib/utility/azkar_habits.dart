@@ -73,7 +73,7 @@ Future<void> completeAzkarHabit(String set, List<Habit> shown,
     if (habit.azkarSet != set || habit.getStatus(day) == Status.SUCCESS) {
       continue;
     }
-    habit.setHabitDataValue(day, habit.successValue);
+    habit.setHabitDataValue(day, habit.goalOn(day));
     for (final other in shown.where((other) => other.id == habit.id)) {
       other.habitData = habit.habitData;
     }

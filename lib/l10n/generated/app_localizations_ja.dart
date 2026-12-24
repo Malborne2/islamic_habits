@@ -956,4 +956,66 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsHijriAdjustment => 'ヒジュラ暦の日付調整';
+
+  @override
+  String get navRamadan => 'ラマダーン';
+
+  @override
+  String get ramadanDaysUntil => 'ラマダーンまでの日数';
+
+  @override
+  String get ramadanDay => 'ラマダーンの日目';
+
+  @override
+  String get habitTaraweeh => 'タラウィー礼拝';
+
+  @override
+  String get ramadanTaraweehHint => 'ラマダーンの毎晩';
+
+  @override
+  String get ramadanKhatma => 'クルアーン通読';
+
+  @override
+  String get ramadanKhatmaHint => 'ラマダーン中はクルアーン読誦の目標が増えます';
+
+  @override
+  String get ramadanDailyGoal => 'ラマダーン中の1日の目標';
+
+  @override
+  String ramadanPagesPerDay(int pages) {
+    return '1日$pagesページ';
+  }
+
+  @override
+  String ramadanPagesRead(int read, int total) {
+    return '$totalページ中$readページ読了';
+  }
+
+  @override
+  String ramadanPagesToFinish(int pages) {
+    return '読み終えるには1日$pagesページ';
+  }
+
+  @override
+  String get ramadanPlanHint => 'ここの項目はすべてイードで終わります。';
+
+  @override
+  String get ramadanReminders => 'ラマダーン前のリマインダー';
+
+  @override
+  String get ramadanRemindersHint => '1週間前と前日の夜';
+
+  @override
+  String get notificationRamadanWeekTitle => 'ラマダーンまであと1週間';
+
+  @override
+  String get notificationRamadanWeekBody => '開いて計画を立てましょう。';
+
+  @override
+  String get notificationRamadanEveTitle => '明日からラマダーンの見込みです';
+
+  @override
+  String notificationRamadanEveBody(String time) {
+    return 'スフールは$timeに終わります。';
+  }
 }

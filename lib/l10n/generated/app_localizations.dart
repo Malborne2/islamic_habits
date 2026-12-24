@@ -1905,6 +1905,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hijri date adjustment'**
   String get settingsHijriAdjustment;
+
+  /// No description provided for @navRamadan.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan'**
+  String get navRamadan;
+
+  /// No description provided for @ramadanDaysUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Days until Ramadan'**
+  String get ramadanDaysUntil;
+
+  /// No description provided for @ramadanDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of Ramadan'**
+  String get ramadanDay;
+
+  /// No description provided for @habitTaraweeh.
+  ///
+  /// In en, this message translates to:
+  /// **'Taraweeh'**
+  String get habitTaraweeh;
+
+  /// No description provided for @ramadanTaraweehHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every night of Ramadan'**
+  String get ramadanTaraweehHint;
+
+  /// No description provided for @ramadanKhatma.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran khatma'**
+  String get ramadanKhatma;
+
+  /// No description provided for @ramadanKhatmaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Raises your Quran habit\'s goal during Ramadan'**
+  String get ramadanKhatmaHint;
+
+  /// No description provided for @ramadanDailyGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily goal in Ramadan'**
+  String get ramadanDailyGoal;
+
+  /// No description provided for @ramadanPagesPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{pages} pages a day'**
+  String ramadanPagesPerDay(int pages);
+
+  /// No description provided for @ramadanPagesRead.
+  ///
+  /// In en, this message translates to:
+  /// **'{read} of {total} pages read'**
+  String ramadanPagesRead(int read, int total);
+
+  /// No description provided for @ramadanPagesToFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'{pages} pages a day to finish'**
+  String ramadanPagesToFinish(int pages);
+
+  /// No description provided for @ramadanPlanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything here ends at Eid.'**
+  String get ramadanPlanHint;
+
+  /// No description provided for @ramadanReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders before Ramadan'**
+  String get ramadanReminders;
+
+  /// No description provided for @ramadanRemindersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A week before and the evening before'**
+  String get ramadanRemindersHint;
+
+  /// No description provided for @notificationRamadanWeekTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan is a week away'**
+  String get notificationRamadanWeekTitle;
+
+  /// No description provided for @notificationRamadanWeekBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open to set up your plan.'**
+  String get notificationRamadanWeekBody;
+
+  /// No description provided for @notificationRamadanEveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan is expected tomorrow'**
+  String get notificationRamadanEveTitle;
+
+  /// No description provided for @notificationRamadanEveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Suhoor ends at {time}.'**
+  String notificationRamadanEveBody(String time);
 }
 
 class _AppLocalizationsDelegate

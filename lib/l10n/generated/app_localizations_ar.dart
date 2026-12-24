@@ -985,4 +985,66 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsHijriAdjustment => 'تعديل التاريخ الهجري';
+
+  @override
+  String get navRamadan => 'رمضان';
+
+  @override
+  String get ramadanDaysUntil => 'الأيام المتبقية على رمضان';
+
+  @override
+  String get ramadanDay => 'اليوم من رمضان';
+
+  @override
+  String get habitTaraweeh => 'صلاة التراويح';
+
+  @override
+  String get ramadanTaraweehHint => 'كل ليلة من رمضان';
+
+  @override
+  String get ramadanKhatma => 'ختمة القرآن';
+
+  @override
+  String get ramadanKhatmaHint => 'يرفع هدف عادة قراءة القرآن خلال رمضان';
+
+  @override
+  String get ramadanDailyGoal => 'الهدف اليومي في رمضان';
+
+  @override
+  String ramadanPagesPerDay(int pages) {
+    return 'عدد الصفحات يوميًا: $pages';
+  }
+
+  @override
+  String ramadanPagesRead(int read, int total) {
+    return 'قرأت $read من $total صفحة';
+  }
+
+  @override
+  String ramadanPagesToFinish(int pages) {
+    return 'لإتمام الختمة، عدد الصفحات يوميًا: $pages';
+  }
+
+  @override
+  String get ramadanPlanHint => 'كل ما هنا ينتهي عند العيد.';
+
+  @override
+  String get ramadanReminders => 'التذكير قبل رمضان';
+
+  @override
+  String get ramadanRemindersHint => 'قبله بأسبوع ومساء اليوم السابق';
+
+  @override
+  String get notificationRamadanWeekTitle => 'بقي أسبوع على رمضان';
+
+  @override
+  String get notificationRamadanWeekBody => 'افتح التطبيق لإعداد خطتك.';
+
+  @override
+  String get notificationRamadanEveTitle => 'من المتوقع أن يكون غدًا أول رمضان';
+
+  @override
+  String notificationRamadanEveBody(String time) {
+    return 'ينتهي السحور الساعة $time.';
+  }
 }

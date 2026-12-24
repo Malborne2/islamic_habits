@@ -987,4 +987,68 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get settingsHijriAdjustment => 'Hijri-päivämäärän korjaus';
+
+  @override
+  String get navRamadan => 'Ramadan';
+
+  @override
+  String get ramadanDaysUntil => 'Päiviä ramadaniin';
+
+  @override
+  String get ramadanDay => 'Ramadanin päivä';
+
+  @override
+  String get habitTaraweeh => 'Tarawih-rukous';
+
+  @override
+  String get ramadanTaraweehHint => 'Joka ilta ramadanin aikana';
+
+  @override
+  String get ramadanKhatma => 'Koraanin luku loppuun';
+
+  @override
+  String get ramadanKhatmaHint =>
+      'Nostaa Koraanin luvun tavoitetta ramadanin ajaksi';
+
+  @override
+  String get ramadanDailyGoal => 'Päivätavoite ramadanin aikana';
+
+  @override
+  String ramadanPagesPerDay(int pages) {
+    return '$pages sivua päivässä';
+  }
+
+  @override
+  String ramadanPagesRead(int read, int total) {
+    return 'Luettu $read/$total sivua';
+  }
+
+  @override
+  String ramadanPagesToFinish(int pages) {
+    return '$pages sivua päivässä, niin ehdit loppuun';
+  }
+
+  @override
+  String get ramadanPlanHint => 'Kaikki tässä päättyy id-juhlaan.';
+
+  @override
+  String get ramadanReminders => 'Muistutukset ennen ramadania';
+
+  @override
+  String get ramadanRemindersHint => 'Viikkoa ennen ja edellisenä iltana';
+
+  @override
+  String get notificationRamadanWeekTitle => 'Ramadaniin on viikko';
+
+  @override
+  String get notificationRamadanWeekBody => 'Avaa ja tee suunnitelmasi.';
+
+  @override
+  String get notificationRamadanEveTitle =>
+      'Ramadanin odotetaan alkavan huomenna';
+
+  @override
+  String notificationRamadanEveBody(String time) {
+    return 'Suhur päättyy klo $time.';
+  }
 }

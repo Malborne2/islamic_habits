@@ -7,6 +7,7 @@ import 'package:islamic_habits/components/habit_drawer.dart';
 import 'package:islamic_habits/components/today_overview.dart';
 import 'package:islamic_habits/l10n/generated/app_localizations.dart';
 import 'package:islamic_habits/screens/azkar_reader_screen.dart';
+import 'package:islamic_habits/screens/ramadan_screen.dart';
 import 'package:islamic_habits/utility/azkar.dart';
 import 'package:islamic_habits/screens/statistics_screen.dart';
 import 'package:islamic_habits/utility/constants.dart';
@@ -45,8 +46,11 @@ class _MainScreenState extends State<MainScreen>
     _habits = widget.islamicHabits;
     NotificationService.habitDataRevision.addListener(_onHabitDataChanged);
     NotificationService.azkarToOpen.addListener(_openRequestedAzkar);
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => _openRequestedAzkar());
+    NotificationService.ramadanToOpen.addListener(_openRequestedRamadan);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _openRequestedAzkar();
+      _openRequestedRamadan();
+    });
     // Ticks the next-prayer countdown and lets it roll over to the
     // following prayer on its own once the current one's time passes.
     _countdownTimer =
@@ -68,6 +72,7 @@ class _MainScreenState extends State<MainScreen>
     _countdownTimer?.cancel();
     NotificationService.habitDataRevision.removeListener(_onHabitDataChanged);
     NotificationService.azkarToOpen.removeListener(_openRequestedAzkar);
+    NotificationService.ramadanToOpen.removeListener(_openRequestedRamadan);
     appPageObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -84,6 +89,14 @@ class _MainScreenState extends State<MainScreen>
         builder: (_) => AzkarReaderScreen(
             chapter: chapters.firstWhere((c) => c.id == set),
             habits: _habits)));
+  }
+
+  void _openRequestedRamadan() {
+    if (!NotificationService.ramadanToOpen.value || !mounted) return;
+    NotificationService.ramadanToOpen.value = false;
+    Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => const RamadanScreen(),
+        settings: const RouteSettings(name: '/RamadanScreen')));
   }
 
   void _onHabitDataChanged() {

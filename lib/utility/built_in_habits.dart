@@ -5,14 +5,14 @@ import 'package:islamic_habits/utility/data_access_object.dart';
 import 'package:islamic_habits/utility/fasting.dart';
 import 'package:islamic_habits/utility/habit.dart';
 
-const _quranName = 'Reciting the Quran';
+const kQuranName = 'Reciting the Quran';
 const kFastingName = 'Fasting';
 
 /// The five prayers and the Quran, in the order they are listed. The app knows
 /// them by name, so they cannot be renamed.
 final _namedHabits = [
   for (final prayer in kPrayersNames) '$prayer Prayer',
-  _quranName,
+  kQuranName,
 ];
 
 bool hasFixedName(Habit habit) => _namedHabits.contains(habit.name);

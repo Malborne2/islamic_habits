@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:islamic_habits/components/habit_button.dart';
 import 'package:islamic_habits/utility/data_access_object.dart';
 import 'package:islamic_habits/utility/fasting.dart';
+import 'package:islamic_habits/utility/hijri_date.dart';
 import 'package:islamic_habits/utility/notification_service.dart';
 import 'package:islamic_habits/utility/functions.dart';
 
@@ -50,6 +51,14 @@ class Habit {
   // from these rather than from habitDays.
   List<String>? fastingOptions;
 
+  // Set on the habits of the Ramadan plan, which are there only in that month.
+  String? ramadanPlan;
+
+  // On the Quran habit: the pages a day that replace successValue in Ramadan,
+  // by the hijri year they were set for. A year carries over to the ones after
+  // it, 0 turns it off, and earlier years keep what they had.
+  Map<String, double>? ramadanGoals;
+
   // Manual display order, set by "Reorder habits" on the All habits screen.
   // Null means "never reordered", in which case the habit keeps its original
   // creation (database key) order and sorts after explicitly ordered habits.
@@ -74,6 +83,8 @@ class Habit {
     this.azkarSet,
     this.reminderAfterPrayer,
     this.fastingOptions,
+    this.ramadanPlan,
+    this.ramadanGoals,
     DateTime? createdTime,
     Map<String, Map<String, double>>? habitData,
   })  : createdTime = createdTime ?? DateTime.now(),
@@ -121,6 +132,8 @@ class Habit {
       'azkarSet': azkarSet,
       'reminderAfterPrayer': reminderAfterPrayer,
       'fastingOptions': fastingOptions,
+      'ramadanPlan': ramadanPlan,
+      'ramadanGoals': ramadanGoals,
     };
   }
 
@@ -168,8 +181,31 @@ class Habit {
       azkarSet: map['azkarSet'] as String?,
       reminderAfterPrayer: map['reminderAfterPrayer'] as int?,
       fastingOptions: (map['fastingOptions'] as List?)?.cast<String>(),
+      ramadanPlan: map['ramadanPlan'] as String?,
+      ramadanGoals: (map['ramadanGoals'] as Map?)?.map(
+          (year, pages) => MapEntry(year as String, (pages as num).toDouble())),
     );
   }
+
+  /// The Ramadan goal in force on [day], or null outside Ramadan and without
+  /// one.
+  double? ramadanGoalOn(DateTime day) {
+    final goals = ramadanGoals;
+    if (goals == null || goals.isEmpty) return null;
+    final hijri = hijriOf(day);
+    if (hijri.hMonth != 9) return null;
+    int? latest;
+    for (final year in goals.keys.map(int.parse)) {
+      if (year <= hijri.hYear && (latest == null || year > latest)) {
+        latest = year;
+      }
+    }
+    final goal = latest == null ? null : goals['$latest'];
+    return goal == null || goal <= 0 ? null : goal;
+  }
+
+  /// What [day] has to reach.
+  double goalOn(DateTime day) => ramadanGoalOn(day) ?? successValue;
 
   Status getStatus(DateTime day) {
     if (!habitData.containsKey(DateFormat('yyyy-MM-dd').format(day))) {
@@ -182,13 +218,13 @@ class Habit {
           return Status.FAIL;
       } else if (criteria == Criteria.EXACTLY &&
               habitData[DateFormat('yyyy-MM-dd').format(day)]!.values.first ==
-                  successValue ||
+                  goalOn(day) ||
           criteria == Criteria.AT_LEAST &&
               habitData[DateFormat('yyyy-MM-dd').format(day)]!.values.first >=
-                  successValue ||
+                  goalOn(day) ||
           criteria == Criteria.NOT_MORE_THAN &&
               habitData[DateFormat('yyyy-MM-dd').format(day)]!.values.first <=
-                  successValue)
+                  goalOn(day))
         return Status.SUCCESS;
       else
         return Status.FAIL;
@@ -213,7 +249,7 @@ class Habit {
     else
       return 100 *
           habitData[DateFormat('yyyy-MM-dd').format(day)]!.values.first /
-          successValue;
+          goalOn(day);
   }
 
   DateTime _dateOnly(DateTime day) => DateTime(day.year, day.month, day.day);
@@ -347,6 +383,11 @@ class Habit {
   }
 
   bool isHabitDay(DateTime today) {
+    // A khatma is read every day of the month.
+    if (ramadanGoalOn(today) != null) return true;
+
+    if (ramadanPlan != null) return hijriOf(today).hMonth == 9;
+
     final fasts = fastingOptions;
     if (fasts != null) return fastingReasons(today, fasts).isNotEmpty;
 

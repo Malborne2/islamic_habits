@@ -986,4 +986,66 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get settingsHijriAdjustment => 'Justering av hijri-dato';
+
+  @override
+  String get navRamadan => 'Ramadan';
+
+  @override
+  String get ramadanDaysUntil => 'Dager til ramadan';
+
+  @override
+  String get ramadanDay => 'Dag i ramadan';
+
+  @override
+  String get habitTaraweeh => 'Tarawih';
+
+  @override
+  String get ramadanTaraweehHint => 'Hver kveld i ramadan';
+
+  @override
+  String get ramadanKhatma => 'Lese hele Koranen';
+
+  @override
+  String get ramadanKhatmaHint => 'Øker målet for Koranvanen din under ramadan';
+
+  @override
+  String get ramadanDailyGoal => 'Daglig mål i ramadan';
+
+  @override
+  String ramadanPagesPerDay(int pages) {
+    return '$pages sider om dagen';
+  }
+
+  @override
+  String ramadanPagesRead(int read, int total) {
+    return '$read av $total sider lest';
+  }
+
+  @override
+  String ramadanPagesToFinish(int pages) {
+    return '$pages sider om dagen for å bli ferdig';
+  }
+
+  @override
+  String get ramadanPlanHint => 'Alt her avsluttes ved id.';
+
+  @override
+  String get ramadanReminders => 'Påminnelser før ramadan';
+
+  @override
+  String get ramadanRemindersHint => 'En uke før og kvelden før';
+
+  @override
+  String get notificationRamadanWeekTitle => 'En uke igjen til ramadan';
+
+  @override
+  String get notificationRamadanWeekBody => 'Åpne for å lage planen din.';
+
+  @override
+  String get notificationRamadanEveTitle => 'Ramadan ventes å starte i morgen';
+
+  @override
+  String notificationRamadanEveBody(String time) {
+    return 'Suhur slutter $time.';
+  }
 }

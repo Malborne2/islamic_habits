@@ -241,7 +241,7 @@ class _TodayHabitsCard extends StatelessWidget {
                       title: Text(localizedHabitName(context, habit.name)),
                       subtitle: habit.type == HabitType.NUMBER
                           ? Text(localizeDigits(context,
-                              localizeDigits(context, '${habit.getHabitDataValue(today)?.toStringAsFixed(1) ?? '-'} / ${habit.successValue.toStringAsFixed(0)} ${localizedUnit(context, habit.numberUnit)}')))
+                              localizeDigits(context, '${habit.getHabitDataValue(today)?.toStringAsFixed(1) ?? '-'} / ${habit.goalOn(today).toStringAsFixed(0)} ${localizedUnit(context, habit.numberUnit)}')))
                           : null,
                       trailing: IconButton(
                         icon: Icon(

@@ -984,4 +984,67 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsHijriAdjustment => 'Penyesuaian tanggal Hijriah';
+
+  @override
+  String get navRamadan => 'Ramadan';
+
+  @override
+  String get ramadanDaysUntil => 'Hari menuju Ramadan';
+
+  @override
+  String get ramadanDay => 'Hari Ramadan';
+
+  @override
+  String get habitTaraweeh => 'Tarawih';
+
+  @override
+  String get ramadanTaraweehHint => 'Setiap malam Ramadan';
+
+  @override
+  String get ramadanKhatma => 'Khatam Al-Quran';
+
+  @override
+  String get ramadanKhatmaHint =>
+      'Menaikkan target kebiasaan membaca Al-Quran selama Ramadan';
+
+  @override
+  String get ramadanDailyGoal => 'Target harian di bulan Ramadan';
+
+  @override
+  String ramadanPagesPerDay(int pages) {
+    return '$pages halaman per hari';
+  }
+
+  @override
+  String ramadanPagesRead(int read, int total) {
+    return '$read dari $total halaman dibaca';
+  }
+
+  @override
+  String ramadanPagesToFinish(int pages) {
+    return '$pages halaman per hari untuk khatam';
+  }
+
+  @override
+  String get ramadanPlanHint => 'Semua di sini berakhir saat Idulfitri.';
+
+  @override
+  String get ramadanReminders => 'Pengingat sebelum Ramadan';
+
+  @override
+  String get ramadanRemindersHint => 'Seminggu sebelumnya dan malam sebelumnya';
+
+  @override
+  String get notificationRamadanWeekTitle => 'Ramadan tinggal seminggu lagi';
+
+  @override
+  String get notificationRamadanWeekBody => 'Buka untuk menyusun rencana Anda.';
+
+  @override
+  String get notificationRamadanEveTitle => 'Ramadan diperkirakan mulai besok';
+
+  @override
+  String notificationRamadanEveBody(String time) {
+    return 'Sahur berakhir pukul $time.';
+  }
 }
