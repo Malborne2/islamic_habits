@@ -335,9 +335,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get notificationPermissionDenied => 'اجازه اعلان داده نشد';
 
   @override
-  String get prayerRemindersLabel => 'یادآورهای نماز';
-
-  @override
   String get prayerRemindersSubtitle =>
       'کمی پس از اقامه هر نماز، پرسیده می‌شود که آیا نماز خوانده‌اید';
 
@@ -918,9 +915,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get nextPrayerLabel => 'نماز بعدی';
 
   @override
-  String get iqamaMinutesTitle => 'دقیقه از اذان تا اقامه';
-
-  @override
   String get channelPrayerReminders => 'یادآور نماز';
 
   @override
@@ -1047,16 +1041,33 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get prayerTimingsTitle => 'زمان‌بندی نماز';
-
-  @override
   String get iqamaAfterAdhanTab => 'اقامه پس از اذان';
 
   @override
-  String get iqamaAlertLabel => 'پیش از اقامه';
+  String get iqamaSoundOption => 'صدا';
 
   @override
-  String get iqamaAlertSubtitle => 'یادآوری پیش از هر اقامه';
+  String get iqamaVibrateOption => 'لرزش';
+
+  @override
+  String get iqamaSilentOption => 'بی‌صدا';
+
+  @override
+  String get iqamaTimesLabel => 'زمان‌های اقامه';
+
+  @override
+  String get askPrayedLabel => 'بپرس نماز خواندی';
+
+  @override
+  String minutesAfterIqama(String minutes) {
+    return '$minutes دقیقه پس از اقامه';
+  }
+
+  @override
+  String get differentPerPrayer => 'متفاوت برای هر نماز';
+
+  @override
+  String get iqamaAlertLabel => 'پیش از اقامه';
 
   @override
   String get notificationIqamaTitle => 'اقامه نزدیک است';

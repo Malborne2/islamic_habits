@@ -334,9 +334,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notificationPermissionDenied => 'لم يتم منح إذن الإشعارات';
 
   @override
-  String get prayerRemindersLabel => 'تذكيرات الصلاة';
-
-  @override
   String get prayerRemindersSubtitle =>
       'بعد إقامة كل صلاة بقليل، اسأل عما إذا كنت قد صليت';
 
@@ -922,9 +919,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nextPrayerLabel => 'الصلاة القادمة';
 
   @override
-  String get iqamaMinutesTitle => 'الدقائق بين الأذان والإقامة';
-
-  @override
   String get channelPrayerReminders => 'تذكيرات الصلاة';
 
   @override
@@ -1049,16 +1043,33 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get prayerTimingsTitle => 'توقيت الإقامة والتذكير';
-
-  @override
   String get iqamaAfterAdhanTab => 'الإقامة بعد الأذان';
 
   @override
-  String get iqamaAlertLabel => 'قبل الإقامة';
+  String get iqamaSoundOption => 'صوت';
 
   @override
-  String get iqamaAlertSubtitle => 'تذكير قبل كل إقامة';
+  String get iqamaVibrateOption => 'اهتزاز';
+
+  @override
+  String get iqamaSilentOption => 'صامت';
+
+  @override
+  String get iqamaTimesLabel => 'أوقات الإقامة';
+
+  @override
+  String get askPrayedLabel => 'السؤال هل صليت';
+
+  @override
+  String minutesAfterIqama(String minutes) {
+    return '$minutes د بعد الإقامة';
+  }
+
+  @override
+  String get differentPerPrayer => 'مختلف لكل صلاة';
+
+  @override
+  String get iqamaAlertLabel => 'قبل الإقامة';
 
   @override
   String get notificationIqamaTitle => 'اقتربت الإقامة';

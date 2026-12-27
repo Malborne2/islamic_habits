@@ -47,12 +47,14 @@
 ## Prayer times and notifications
 
 - [ ] Times match your mosque for your city (try Oslo, a UK city, a German city).
-- [ ] Tap an "Iqama" line, or Prayer time settings → Prayer timings: minutes move in steps of 5 and stay after restarting.
-- [ ] "Ask after iqama" tab: with Prayer reminders on, a changed delay moves the "did you pray?" notice.
+- [ ] Prayer time settings → "Iqama times": change one; the prayer screen follows.
+- [ ] Tap an "Iqama" line (it has a pencil): a sheet changes that prayer's iqama in steps of 5, and it stays after restarting.
+- [ ] Prayer time settings → "Ask if you prayed": turn it on, tap the row and change the delay; the notice moves. Try "Different for each prayer".
 - [ ] Set "Before iqama" to 10 minutes: the notice comes 10 minutes before and says 10.
 - [ ] Turn on a prayer's adhan: it plays at prayer time. Try "Takbeer only".
-- [ ] Prayer reminders on: after iqama it asks whether you prayed; Yes and No are logged without opening the app.
-- [ ] **Before iqama** (new, off by default): turn it on in Prayer timings; you get a notice before the next iqama.
+- [ ] "Ask if you prayed" on: after iqama it asks whether you prayed; Yes and No are logged without opening the app.
+- [ ] **Before iqama** (new, off by default): turn it on in Prayer time settings; you get a notice before the next iqama.
+- [ ] Tap the "Before iqama" row: try Sound, Vibrate and Silent.
 - [ ] Tick a prayer before its iqama: no "before iqama" notice for it.
 - [ ] Don't open the app for two days: notifications keep arriving.
 - [ ] Reboot the phone: notifications still arrive.

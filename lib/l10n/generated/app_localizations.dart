@@ -733,12 +733,6 @@ abstract class AppLocalizations {
   /// **'Notification permission was not granted'**
   String get notificationPermissionDenied;
 
-  /// No description provided for @prayerRemindersLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Prayer reminders'**
-  String get prayerRemindersLabel;
-
   /// No description provided for @prayerRemindersSubtitle.
   ///
   /// In en, this message translates to:
@@ -1777,12 +1771,6 @@ abstract class AppLocalizations {
   /// **'Next prayer'**
   String get nextPrayerLabel;
 
-  /// No description provided for @iqamaMinutesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Minutes from adhan to iqama'**
-  String get iqamaMinutesTitle;
-
   /// No description provided for @channelPrayerReminders.
   ///
   /// In en, this message translates to:
@@ -2011,29 +1999,59 @@ abstract class AppLocalizations {
   /// **'Suhoor ends at {time}.'**
   String notificationRamadanEveBody(String time);
 
-  /// No description provided for @prayerTimingsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Prayer timings'**
-  String get prayerTimingsTitle;
-
   /// No description provided for @iqamaAfterAdhanTab.
   ///
   /// In en, this message translates to:
   /// **'Iqama after adhan'**
   String get iqamaAfterAdhanTab;
 
+  /// No description provided for @iqamaSoundOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get iqamaSoundOption;
+
+  /// No description provided for @iqamaVibrateOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrate'**
+  String get iqamaVibrateOption;
+
+  /// No description provided for @iqamaSilentOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent'**
+  String get iqamaSilentOption;
+
+  /// No description provided for @iqamaTimesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Iqama times'**
+  String get iqamaTimesLabel;
+
+  /// No description provided for @askPrayedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask if you prayed'**
+  String get askPrayedLabel;
+
+  /// No description provided for @minutesAfterIqama.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min after iqama'**
+  String minutesAfterIqama(String minutes);
+
+  /// No description provided for @differentPerPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Different for each prayer'**
+  String get differentPerPrayer;
+
   /// No description provided for @iqamaAlertLabel.
   ///
   /// In en, this message translates to:
   /// **'Before iqama'**
   String get iqamaAlertLabel;
-
-  /// No description provided for @iqamaAlertSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'A reminder before each iqama'**
-  String get iqamaAlertSubtitle;
 
   /// No description provided for @notificationIqamaTitle.
   ///

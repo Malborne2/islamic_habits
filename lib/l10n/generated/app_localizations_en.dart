@@ -336,9 +336,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notification permission was not granted';
 
   @override
-  String get prayerRemindersLabel => 'Prayer reminders';
-
-  @override
   String get prayerRemindersSubtitle =>
       'Shortly after each iqama, ask whether you prayed';
 
@@ -920,9 +917,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextPrayerLabel => 'Next prayer';
 
   @override
-  String get iqamaMinutesTitle => 'Minutes from adhan to iqama';
-
-  @override
   String get channelPrayerReminders => 'Prayer reminders';
 
   @override
@@ -1050,16 +1044,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get prayerTimingsTitle => 'Prayer timings';
-
-  @override
   String get iqamaAfterAdhanTab => 'Iqama after adhan';
 
   @override
-  String get iqamaAlertLabel => 'Before iqama';
+  String get iqamaSoundOption => 'Sound';
 
   @override
-  String get iqamaAlertSubtitle => 'A reminder before each iqama';
+  String get iqamaVibrateOption => 'Vibrate';
+
+  @override
+  String get iqamaSilentOption => 'Silent';
+
+  @override
+  String get iqamaTimesLabel => 'Iqama times';
+
+  @override
+  String get askPrayedLabel => 'Ask if you prayed';
+
+  @override
+  String minutesAfterIqama(String minutes) {
+    return '$minutes min after iqama';
+  }
+
+  @override
+  String get differentPerPrayer => 'Different for each prayer';
+
+  @override
+  String get iqamaAlertLabel => 'Before iqama';
 
   @override
   String get notificationIqamaTitle => 'Iqama soon';

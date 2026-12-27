@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:adhan/adhan.dart';
 import 'package:flutter/material.dart';
+import 'package:islamic_habits/components/prayer_sheets.dart';
 import 'package:islamic_habits/l10n/generated/app_localizations.dart';
 import 'package:islamic_habits/screens/city_picker_screen.dart';
-import 'package:islamic_habits/screens/prayer_timings_screen.dart';
 import 'package:islamic_habits/utility/adhan_voice_i18n.dart';
 import 'package:islamic_habits/utility/auto_prayer_settings.dart';
 import 'package:islamic_habits/utility/constants.dart';
@@ -99,14 +99,13 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> with Widget
       text: PrayerSettings.adjustments.maghrib.toString());
   late final _ishaAdj =
       TextEditingController(text: PrayerSettings.adjustments.isha.toString());
-  late bool _remindersEnabled = PrayerSettings.remindersEnabled;
   late AdhanVoiceOption _adhanVoice = PrayerSettings.adhanVoice;
   late bool _adhanTakbeerOnly = PrayerSettings.adhanTakbeerOnly;
   bool _isTestPlaying = false;
   late final StreamSubscription<void> _testCompleteSub;
 
   // Snapshot of the values that only take effect when "Save" is pressed.
-  // The reminders switch, Adhan voice, and takbeer toggle save immediately,
+  // The notification switches, Adhan voice, and takbeer toggle save immediately,
   // so they are deliberately not part of this comparison.
   late final String _initialCityLabel;
   late final String _initialLatText;
@@ -347,23 +346,6 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> with Widget
     if (mounted) _exitNow();
   }
 
-  Future<void> _onRemindersChanged(bool value) async {
-    if (value) await askToNotify(context);
-    await _checkPermissions();
-    if (!mounted) return;
-    setState(() => _remindersEnabled = value);
-    await PrayerSettings.setRemindersEnabled(value);
-    await NotificationService.schedulePrayerNotifications();
-  }
-
-  Future<void> _openTimings() async {
-    await Navigator.push(context,
-        MaterialPageRoute(builder: (context) => const PrayerTimingsScreen()));
-    await _checkPermissions();
-    if (!mounted) return;
-    setState(() => _remindersEnabled = PrayerSettings.remindersEnabled);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -382,19 +364,8 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> with Widget
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: <Widget>[
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.prayerRemindersLabel),
-                subtitle: Text(l10n.prayerRemindersSubtitle),
-                value: _remindersEnabled,
-                onChanged: _onRemindersChanged,
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.prayerTimingsTitle),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: _openTimings,
-              ),
+              const IqamaTimesRow(),
+              PrayerNotificationRows(onChanged: _checkPermissions),
               if (!_notificationsOn)
                 ListTile(
                   contentPadding: EdgeInsets.zero,

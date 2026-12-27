@@ -53,6 +53,9 @@ const List<AdhanVoiceOption> kAdhanVoices = [
 ];
 
 
+/// How the before-iqama alert makes itself noticed.
+enum IqamaAlertSound { sound, vibrate, silent }
+
 // Global, in-memory prayer configuration. Mirrors the pattern already used by
 // kStartOfWeek: a mutable value every screen reads directly, loaded once at
 // startup and persisted whenever it changes.
@@ -77,6 +80,7 @@ class PrayerSettings {
   static bool iqamaAlertEnabled = false;
   static const kDefaultIqamaAlertMinutes = 5;
   static int iqamaAlertMinutes = kDefaultIqamaAlertMinutes;
+  static IqamaAlertSound iqamaAlertSound = IqamaAlertSound.sound;
   static List<PrayerNotifyMode> prayerModes =
       List.filled(5, PrayerNotifyMode.notify);
   // Minutes from each adhan to its iqama, Fajr to Isha. Typical values;
@@ -113,6 +117,7 @@ class PrayerSettings {
   static const _kRemindersEnabled = 'PrayerRemindersEnabled';
   static const _kIqamaAlert = 'PrayerIqamaAlert';
   static const _kIqamaAlertMinutes = 'PrayerIqamaAlertMinutes';
+  static const _kIqamaAlertSound = 'PrayerIqamaAlertSound';
   static const _kPrayerModes = 'PrayerNotifyModes';
   static const _kAdhanVoice = 'AdhanVoice';
   static const _kIqama = 'PrayerIqamaOffsets';
@@ -167,6 +172,9 @@ class PrayerSettings {
     iqamaAlertEnabled = prefs.getBool(_kIqamaAlert) ?? false;
     iqamaAlertMinutes =
         prefs.getInt(_kIqamaAlertMinutes) ?? kDefaultIqamaAlertMinutes;
+    iqamaAlertSound = IqamaAlertSound.values.asNameMap()[
+            prefs.getString(_kIqamaAlertSound)] ??
+        IqamaAlertSound.sound;
 
     final modeIndexes = prefs.getStringList(_kPrayerModes);
     if (modeIndexes != null && modeIndexes.length == 5) {
@@ -264,6 +272,12 @@ class PrayerSettings {
     remindersEnabled = value;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kRemindersEnabled, value);
+  }
+
+  static Future<void> setIqamaAlertSound(IqamaAlertSound value) async {
+    iqamaAlertSound = value;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kIqamaAlertSound, value.name);
   }
 
   static Future<void> setIqamaAlertEnabled(bool value) async {

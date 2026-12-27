@@ -335,9 +335,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get notificationPermissionDenied => 'Izin notifikasi tidak diberikan';
 
   @override
-  String get prayerRemindersLabel => 'Pengingat salat';
-
-  @override
   String get prayerRemindersSubtitle =>
       'Tak lama setelah setiap iqamah, tanyakan apakah Anda sudah salat';
 
@@ -918,9 +915,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get nextPrayerLabel => 'Salat berikutnya';
 
   @override
-  String get iqamaMinutesTitle => 'Menit dari azan ke iqamah';
-
-  @override
   String get channelPrayerReminders => 'Pengingat salat';
 
   @override
@@ -1049,16 +1043,33 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get prayerTimingsTitle => 'Pengaturan waktu salat';
-
-  @override
   String get iqamaAfterAdhanTab => 'Iqamah setelah azan';
 
   @override
-  String get iqamaAlertLabel => 'Sebelum iqamah';
+  String get iqamaSoundOption => 'Suara';
 
   @override
-  String get iqamaAlertSubtitle => 'Pengingat sebelum setiap iqamah';
+  String get iqamaVibrateOption => 'Getar';
+
+  @override
+  String get iqamaSilentOption => 'Senyap';
+
+  @override
+  String get iqamaTimesLabel => 'Waktu iqamah';
+
+  @override
+  String get askPrayedLabel => 'Tanya apakah sudah salat';
+
+  @override
+  String minutesAfterIqama(String minutes) {
+    return '$minutes mnt setelah iqamah';
+  }
+
+  @override
+  String get differentPerPrayer => 'Berbeda untuk tiap salat';
+
+  @override
+  String get iqamaAlertLabel => 'Sebelum iqamah';
 
   @override
   String get notificationIqamaTitle => 'Segera iqamah';

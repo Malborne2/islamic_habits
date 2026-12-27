@@ -335,9 +335,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String get notificationPermissionDenied => 'Ilmoituslupaa ei myönnetty';
 
   @override
-  String get prayerRemindersLabel => 'Rukousmuistutukset';
-
-  @override
   String get prayerRemindersSubtitle =>
       'Pian jokaisen iqaman jälkeen kysytään, rukoilitko';
 
@@ -922,9 +919,6 @@ class AppLocalizationsFi extends AppLocalizations {
   String get nextPrayerLabel => 'Seuraava rukous';
 
   @override
-  String get iqamaMinutesTitle => 'Minuutit adhanista iqamaan';
-
-  @override
   String get channelPrayerReminders => 'Rukousmuistutukset';
 
   @override
@@ -1053,16 +1047,33 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get prayerTimingsTitle => 'Rukousten ajoitus';
-
-  @override
   String get iqamaAfterAdhanTab => 'Iqama adhanin jälkeen';
 
   @override
-  String get iqamaAlertLabel => 'Ennen iqamaa';
+  String get iqamaSoundOption => 'Ääni';
 
   @override
-  String get iqamaAlertSubtitle => 'Muistutus ennen jokaista iqamaa';
+  String get iqamaVibrateOption => 'Värinä';
+
+  @override
+  String get iqamaSilentOption => 'Äänetön';
+
+  @override
+  String get iqamaTimesLabel => 'Iqama-ajat';
+
+  @override
+  String get askPrayedLabel => 'Kysy, rukoilitko';
+
+  @override
+  String minutesAfterIqama(String minutes) {
+    return '$minutes min iqaman jälkeen';
+  }
+
+  @override
+  String get differentPerPrayer => 'Eri jokaiselle rukoukselle';
+
+  @override
+  String get iqamaAlertLabel => 'Ennen iqamaa';
 
   @override
   String get notificationIqamaTitle => 'Iqama alkaa pian';

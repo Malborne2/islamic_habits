@@ -330,9 +330,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notificationPermissionDenied => '通知の許可が得られませんでした';
 
   @override
-  String get prayerRemindersLabel => '礼拝リマインダー';
-
-  @override
   String get prayerRemindersSubtitle => '各イカーマの少し後に、礼拝をしたか確認します';
 
   @override
@@ -893,9 +890,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nextPrayerLabel => '次の礼拝';
 
   @override
-  String get iqamaMinutesTitle => 'アザーンからイカーマまでの分数';
-
-  @override
   String get channelPrayerReminders => '礼拝リマインダー';
 
   @override
@@ -1020,16 +1014,33 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get prayerTimingsTitle => '礼拝のタイミング';
-
-  @override
   String get iqamaAfterAdhanTab => 'アザーンからイカーマ';
 
   @override
-  String get iqamaAlertLabel => 'イカーマの前';
+  String get iqamaSoundOption => '音';
 
   @override
-  String get iqamaAlertSubtitle => '各イカーマの前にお知らせします';
+  String get iqamaVibrateOption => 'バイブ';
+
+  @override
+  String get iqamaSilentOption => 'サイレント';
+
+  @override
+  String get iqamaTimesLabel => 'イカーマの時刻';
+
+  @override
+  String get askPrayedLabel => '礼拝したか確認';
+
+  @override
+  String minutesAfterIqama(String minutes) {
+    return 'イカーマの$minutes分後';
+  }
+
+  @override
+  String get differentPerPrayer => '礼拝ごとに設定';
+
+  @override
+  String get iqamaAlertLabel => 'イカーマの前';
 
   @override
   String get notificationIqamaTitle => 'まもなくイカーマ';

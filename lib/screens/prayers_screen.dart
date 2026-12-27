@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:islamic_habits/screens/prayer_timings_screen.dart';
 import 'package:islamic_habits/utility/hijri_names.dart';
 import 'package:flutter/material.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:islamic_habits/utility/hijri_date.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:islamic_habits/components/habit_drawer.dart';
+import 'package:islamic_habits/components/prayer_sheets.dart';
 import 'package:islamic_habits/l10n/generated/app_localizations.dart';
 import 'package:islamic_habits/utility/functions.dart' show addDays;
 import 'package:islamic_habits/utility/habit.dart';
@@ -114,12 +114,6 @@ class _PrayersScreenState extends State<PrayersScreen> with RouteAware {
       ));
     await saved;
     await NotificationService.schedulePrayerNotifications();
-  }
-
-  Future<void> _openTimings() async {
-    await Navigator.push(context,
-        MaterialPageRoute(builder: (context) => const PrayerTimingsScreen()));
-    if (mounted) setState(() {});
   }
 
   Widget _header(AppLocalizations l10n, PrayerMoment moment, DateTime now) {
@@ -239,21 +233,42 @@ class _PrayersScreenState extends State<PrayersScreen> with RouteAware {
                             fontWeight: FontWeight.w500,
                             color: color)),
                   ),
+                  SizedBox(height: 2 * _scale),
+                  // Outlined, so that it reads as something to tap.
                   InkWell(
-                    onTap: _openTimings,
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 2 * _scale),
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: () => showIqamaSheet(context, index),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 3 * _scale),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: passed ? 0.14 : 0.3)),
+                      ),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text(
-                          '${l10n.iqamaLabel} ${_time(iqama)} '
-                          '(${localizeDigits(context, '+$offset')})',
-                          softWrap: false,
-                          style: TextStyle(
-                              fontSize: 15 * _scale,
-                              color: passed
-                                  ? theme.disabledColor
-                                  : theme.textTheme.bodySmall?.color),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${l10n.iqamaLabel} ${_time(iqama)} '
+                              '(${localizeDigits(context, '+$offset')})',
+                              softWrap: false,
+                              style: TextStyle(
+                                  fontSize: 15 * _scale,
+                                  color: passed
+                                      ? theme.disabledColor
+                                      : theme.textTheme.bodySmall?.color),
+                            ),
+                            const SizedBox(width: 6),
+                            Icon(Icons.edit_outlined,
+                                size: 14 * _scale,
+                                color: passed
+                                    ? theme.disabledColor
+                                    : theme.textTheme.bodySmall?.color),
+                          ],
                         ),
                       ),
                     ),

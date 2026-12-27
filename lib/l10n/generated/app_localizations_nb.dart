@@ -337,9 +337,6 @@ class AppLocalizationsNb extends AppLocalizations {
       'Varslingstillatelse ble ikke gitt';
 
   @override
-  String get prayerRemindersLabel => 'Bønnepåminnelser';
-
-  @override
   String get prayerRemindersSubtitle =>
       'Kort tid etter hver iqama, spør om du har bedt';
 
@@ -921,9 +918,6 @@ class AppLocalizationsNb extends AppLocalizations {
   String get nextPrayerLabel => 'Neste bønn';
 
   @override
-  String get iqamaMinutesTitle => 'Minutter fra adhan til iqama';
-
-  @override
   String get channelPrayerReminders => 'Bønnepåminnelser';
 
   @override
@@ -1050,16 +1044,33 @@ class AppLocalizationsNb extends AppLocalizations {
   }
 
   @override
-  String get prayerTimingsTitle => 'Bønnetider og påminnelser';
-
-  @override
   String get iqamaAfterAdhanTab => 'Iqama etter adhan';
 
   @override
-  String get iqamaAlertLabel => 'Før iqama';
+  String get iqamaSoundOption => 'Lyd';
 
   @override
-  String get iqamaAlertSubtitle => 'En påminnelse før hver iqama';
+  String get iqamaVibrateOption => 'Vibrer';
+
+  @override
+  String get iqamaSilentOption => 'Lydløs';
+
+  @override
+  String get iqamaTimesLabel => 'Iqama-tider';
+
+  @override
+  String get askPrayedLabel => 'Spør om du har bedt';
+
+  @override
+  String minutesAfterIqama(String minutes) {
+    return '$minutes min etter iqama';
+  }
+
+  @override
+  String get differentPerPrayer => 'Forskjellig for hver bønn';
+
+  @override
+  String get iqamaAlertLabel => 'Før iqama';
 
   @override
   String get notificationIqamaTitle => 'Snart iqama';

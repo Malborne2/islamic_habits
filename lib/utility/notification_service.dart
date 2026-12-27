@@ -39,6 +39,10 @@ const String _kTestReminderPayload = '__test_reminder__';
 const String _kAdhanChannelPrefix = 'prayer_adhan_';
 const String _kAdhanChannelId = 'prayer_adhan';
 const String _kHabitReminderChannelId = 'habit_reminders';
+// The before-iqama alert. A channel's sound is fixed too, so each choice has
+// its own channel.
+const String _kIqamaChannelPrefix = 'prayer_iqama_';
+const String _kIqamaSoundResource = 'iqama_alert';
 const String _kHabitReminderPayloadPrefix = 'habit_reminder:';
 // Reserved ID range for per-habit reminders. Prayer notifications stay below it
 // (see _kPrayerIdStride), as does the Settings test, 99. Each habit owns
@@ -271,6 +275,44 @@ class NotificationService {
     await _createReminderChannel();
     await _createHabitReminderChannel();
     await ensureAdhanChannelMatchesSettings();
+    await ensureIqamaChannelMatchesSettings();
+  }
+
+  static AndroidNotificationChannel _iqamaChannel(AppLocalizations l10n) {
+    final choice = PrayerSettings.iqamaAlertSound;
+    final audible = choice == IqamaAlertSound.sound;
+    return AndroidNotificationChannel(
+      '$_kIqamaChannelPrefix${choice.name}',
+      l10n.iqamaAlertLabel,
+      importance: choice == IqamaAlertSound.silent
+          ? Importance.low
+          : Importance.high,
+      playSound: audible,
+      sound: audible
+          ? const RawResourceAndroidNotificationSound(_kIqamaSoundResource)
+          : null,
+      enableVibration: choice != IqamaAlertSound.silent,
+    );
+  }
+
+  /// Leaves one "Before iqama" entry in system settings, for the chosen sound.
+  static Future<void> ensureIqamaChannelMatchesSettings() async {
+    final plugin = _androidPlugin();
+    if (plugin == null) return;
+    try {
+      final wanted = _iqamaChannel(await _currentLocalizations());
+      final existing = await plugin.getNotificationChannels() ??
+          const <AndroidNotificationChannel>[];
+      for (final channel in existing) {
+        if (channel.id.startsWith(_kIqamaChannelPrefix) &&
+            channel.id != wanted.id) {
+          await plugin.deleteNotificationChannel(channelId: channel.id);
+        }
+      }
+      await plugin.createNotificationChannel(wanted);
+    } catch (e) {
+      _log('Failed preparing before-iqama channel: $e');
+    }
   }
 
   // Normally a channel is only created the first time a notification is
@@ -370,6 +412,7 @@ class NotificationService {
         if (channel.id == _kChannelId ||
             channel.id == _kAdhanChannelId ||
             channel.id.startsWith(_kAdhanChannelPrefix) ||
+            channel.id.startsWith(_kIqamaChannelPrefix) ||
             channel.id == _kHabitReminderChannelId) {
           continue;
         }
@@ -522,6 +565,9 @@ class NotificationService {
     if (PrayerSettings.prayerModes.contains(PrayerNotifyMode.adhan)) {
       await ensureAdhanChannelMatchesSettings();
     }
+    if (PrayerSettings.iqamaAlertEnabled) {
+      await ensureIqamaChannelMatchesSettings();
+    }
 
     final l10n = await _currentLocalizations();
     for (var day = 0; day < _kPrayerScheduleDays; day++) {
@@ -629,6 +675,7 @@ class NotificationService {
 
   static Future<void> _scheduleIqamaAlert(DateTime date, int i, DateTime time,
       AndroidScheduleMode scheduleMode, AppLocalizations l10n) async {
+    final channel = _iqamaChannel(l10n);
     await _notificationsPlugin.zonedSchedule(
       id: iqamaAlertId(date, i),
       title: l10n.notificationIqamaTitle,
@@ -637,13 +684,15 @@ class NotificationService {
       scheduledDate: tz.TZDateTime.from(time, tz.local),
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
-          _kChannelId,
-          l10n.channelPrayerReminders,
-          channelDescription: l10n.channelPrayerRemindersDescription,
-          importance: Importance.high,
-          priority: Priority.high,
-          playSound: false,
-          enableVibration: true,
+          channel.id,
+          channel.name,
+          importance: channel.importance,
+          priority: channel.importance == Importance.low
+              ? Priority.low
+              : Priority.high,
+          playSound: channel.playSound,
+          sound: channel.sound,
+          enableVibration: channel.enableVibration,
         ),
       ),
       androidScheduleMode: scheduleMode,
